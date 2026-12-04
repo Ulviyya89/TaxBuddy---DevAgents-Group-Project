@@ -19,9 +19,9 @@ Our intended users include newcomers, international students and young workers i
 | Start here | When to use it |
 | --- | --- |
 | [Project proposal](DevAgents_proposal.pdf) | Read the original scope, technical plan and evaluation targets. |
-| [User guide](docs/USER_GUIDE.md) | Walk through a sample transaction import, spending question and tax question. |
-| [Manual QA checklist](docs/qa/TEST_CHECKLIST.md) | Test a specific build and record actual results and evidence. |
-| [Bug report template](docs/qa/BUG_REPORT_TEMPLATE.md) | Report a reproducible problem and record the outcome of a retest. |
+| [User guide](TaxBuddy-Documentation/USER_GUIDE.md) | Walk through a sample transaction import, spending question and tax question. |
+| [Manual QA checklist](TaxBuddy-Documentation/qa/TEST_CHECKLIST.md) | Test a specific build and record actual results and evidence. |
+| [Bug report template](TaxBuddy-Documentation/qa/BUG_REPORT_TEMPLATE.md) | Report a reproducible problem and record the outcome of a retest. |
 
 ## Team responsibilities
 
