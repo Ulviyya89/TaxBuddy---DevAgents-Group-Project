@@ -56,4 +56,3 @@ The proposed stack is React, Vite and Tailwind CSS for the interface, FastAPI an
 - [ ] Add the team's measured ML and AI evaluation results, model explanations and CI test run.
 - [ ] Update the user guide with actual screen labels and screenshots, then summarize the manual test results and remaining issues.
 
-The team scheduled feature freeze for **December 3, 2026**, final documentation and slides for **December 9**, and the live demonstration for **December 10**.
