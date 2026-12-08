@@ -1,0 +1,13 @@
+line-length = 110
+target-version = "py311"
+
+[lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008"]  # FastAPI's Depends() in parameter defaults is the documented pattern
+
+[lint.isort]
+known-first-party = ["app"]
+
+[lint.per-file-ignores]
+# conftest sets test environment variables before importing the app.
+"tests/conftest.py" = ["E402"]

@@ -1,0 +1,20 @@
+# TaxBuddy backend, ML training and tests. Installed by ./scripts/setup into .venv.
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+pydantic>=2.7,<3
+httpx>=0.27,<1            # LLM client and tax-page ingestion
+numpy>=1.26,<3            # vector search
+beautifulsoup4>=4.12,<5   # extract text from official tax pages
+pillow>=10.1                # draws the synthetic receipt photos for the receipt evaluation
+sentence-transformers>=3,<6  # embeddings for the Tax Learning Centre (pulls in PyTorch)
+python-multipart>=0.0.9   # CSV upload
+sqlalchemy>=2.0,<3        # database models
+psycopg[binary]>=3.2,<4   # PostgreSQL + pgvector driver
+scikit-learn>=1.9,<2      # category classifier; ml/artifacts was saved with 1.9
+joblib>=1.4               # saved model
+mlflow>=2.16,<4           # experiment tracking (ml/train.py)
+matplotlib>=3.8,<4        # confusion-matrix image
+
+# development
+pytest>=8,<9
+ruff>=0.6

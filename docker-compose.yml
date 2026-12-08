@@ -1,0 +1,22 @@
+# Local PostgreSQL 17 with the pgvector extension for TaxBuddy.
+# Start: docker compose up -d --wait db   ·   Stop: docker compose down   (add -v to delete the data)
+# Host port 5433 avoids clashing with a PostgreSQL already installed on the laptop.
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: taxbuddy
+      POSTGRES_USER: taxbuddy
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-taxbuddy-local}  # local-only; set your own in .env
+    ports:
+      - "5433:5432"
+    volumes:
+      - taxbuddy-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taxbuddy -d taxbuddy"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  taxbuddy-db:

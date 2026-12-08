@@ -1,0 +1,200 @@
+{
+  "trained_at": "2026-12-07T22:34:34+00:00",
+  "model": "linear_svm",
+  "strength": 0.5,
+  "threshold": 0.91,
+  "target_precision": 0.95,
+  "classes": [
+    "Dining",
+    "Education",
+    "Entertainment",
+    "Fees",
+    "Groceries",
+    "Health",
+    "Housing",
+    "Income",
+    "Personal",
+    "Phone",
+    "Shopping",
+    "Subscriptions",
+    "Transfer",
+    "Transport",
+    "Utilities"
+  ],
+  "rows": {
+    "train": 4246,
+    "validation": 894,
+    "test": 858,
+    "dropped": {
+      "exact duplicate": 2
+    }
+  },
+  "validation": {
+    "accuracy": 0.9798657718120806,
+    "macro_f1": 0.982181499732171,
+    "macro_precision": 0.9904121761063976,
+    "macro_recall": 0.9756437242675775,
+    "threshold_threshold": 0.91,
+    "threshold_precision_auto": 0.9531187922129519,
+    "threshold_coverage": 0.4896887159533074
+  },
+  "train_fit": {
+    "accuracy": 0.9959143968871595,
+    "macro_f1": 0.9971577909006102,
+    "macro_precision": 0.9976877512164164,
+    "macro_recall": 0.9966552773509295
+  },
+  "test": {
+    "accuracy": 0.9743589743589743,
+    "macro_f1": 0.9702012046948465,
+    "macro_precision": 0.9884474474474474,
+    "macro_recall": 0.9603579347481787,
+    "at_threshold_coverage": 0.9009324009324009,
+    "at_threshold_precision_auto": 0.9961190168175937,
+    "at_threshold_errors_caught": 0.8636363636363636
+  },
+  "baseline_test": {
+    "accuracy": 0.5722610722610723,
+    "macro_f1": 0.5624961314699078,
+    "macro_precision": 0.8543175651652223,
+    "macro_recall": 0.5431593704100677
+  },
+  "unseen_merchants": {
+    "model": {
+      "accuracy": 0.621867881548975,
+      "macro_f1": 0.699822563194908,
+      "macro_precision": 0.7786087581752095,
+      "macro_recall": 0.711227730874888
+    },
+    "baseline": {
+      "accuracy": 0.5455580865603644,
+      "macro_f1": 0.5300720923681573,
+      "macro_precision": 0.7374394698184469,
+      "macro_recall": 0.4977214851649023
+    },
+    "rows": 878
+  },
+  "top_confusions": [
+    {
+      "true": "Education",
+      "predicted": "Shopping",
+      "count": 9
+    },
+    {
+      "true": "Groceries",
+      "predicted": "Shopping",
+      "count": 7
+    },
+    {
+      "true": "Entertainment",
+      "predicted": "Dining",
+      "count": 4
+    },
+    {
+      "true": "Entertainment",
+      "predicted": "Subscriptions",
+      "count": 2
+    }
+  ],
+  "per_class_f1": {
+    "Groceries": 0.978,
+    "Dining": 0.989,
+    "Transport": 1.0,
+    "Housing": 1.0,
+    "Utilities": 1.0,
+    "Phone": 1.0,
+    "Subscriptions": 0.986,
+    "Shopping": 0.933,
+    "Entertainment": 0.923,
+    "Health": 1.0,
+    "Education": 0.743,
+    "Personal": 1.0,
+    "Fees": 1.0,
+    "Income": 1.0,
+    "Transfer": 1.0
+  },
+  "examples": [
+    {
+      "case": "confident and right",
+      "description": "INTERAC PURCHASE BURRITO BOYZ",
+      "amount": -23.14,
+      "true": "Dining",
+      "predicted": "Dining",
+      "confidence": 0.988,
+      "top_words": [
+        {
+          "word": "meaning of the name",
+          "weight": 1.013
+        },
+        {
+          "word": "burrito",
+          "weight": 1.012
+        },
+        {
+          "word": "amtunder25",
+          "weight": 0.101
+        },
+        {
+          "word": "moneyout",
+          "weight": 0.006
+        }
+      ]
+    },
+    {
+      "case": "flagged for review",
+      "description": "CONTACTLESS Demo Beauty Bar #425",
+      "amount": -108.95,
+      "true": "Personal",
+      "predicted": "Personal",
+      "confidence": 0.749,
+      "top_words": [
+        {
+          "word": "beauty",
+          "weight": 0.517
+        },
+        {
+          "word": "meaning of the name",
+          "weight": 0.467
+        },
+        {
+          "word": "bar",
+          "weight": 0.157
+        },
+        {
+          "word": "demo",
+          "weight": 0.1
+        }
+      ]
+    },
+    {
+      "case": "confidently wrong",
+      "description": "WALMART",
+      "amount": -151.88,
+      "true": "Groceries",
+      "predicted": "Shopping",
+      "confidence": 0.983,
+      "top_words": [
+        {
+          "word": "walmart",
+          "weight": 0.647
+        },
+        {
+          "word": "amtunder400",
+          "weight": 0.505
+        },
+        {
+          "word": "meaning of the name",
+          "weight": 0.368
+        },
+        {
+          "word": "moneyout",
+          "weight": 0.113
+        }
+      ]
+    }
+  ],
+  "versions": {
+    "python": "3.13.5",
+    "scikit_learn": "1.9.1"
+  }
+}

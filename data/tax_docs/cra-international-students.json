@@ -1,0 +1,97 @@
+{
+  "id": "cra-international-students",
+  "title": "International students studying in Canada",
+  "publisher": "Canada Revenue Agency",
+  "url": "https://www.canada.ca/en/revenue-agency/services/tax/international-non-residents/individuals-leaving-entering-canada-non-residents/international-students-studying-canada.html",
+  "retrieved_on": "2026-12-06",
+  "sections": [
+    {
+      "heading": "Taxes for International students studying in Canada",
+      "paragraphs": [
+        "If you are an international student studying in Canada, you may have to file a Canadian income tax return. You must determine your residency status to know how you will be taxed in Canada."
+      ]
+    },
+    {
+      "heading": "Residency status",
+      "paragraphs": [
+        "For income tax purposes, international students studying in Canada are considered to be one of the following types of residents:",
+        "resident (includes students who reside in Canada only part of the year)",
+        "non-resident",
+        "deemed resident",
+        "deemed non-resident",
+        "Your residency status is based on the residential ties you have with Canada."
+      ]
+    },
+    {
+      "heading": "What are residential ties?",
+      "paragraphs": [
+        "Significant residential ties to Canada include:",
+        "a home in Canada",
+        "a spouse or common-law partner in Canada",
+        "dependants in Canada",
+        "Secondary residential ties that may be relevant include:",
+        "personal property in Canada, such as a car or furniture",
+        "social ties in Canada, such as memberships in Canadian recreational or religious organizations",
+        "economic ties in Canada, such as Canadian bank accounts or credit cards",
+        "a Canadian driver's licence",
+        "a Canadian passport",
+        "health insurance with a Canadian province or territory",
+        "The information above is general in nature. For more information on your residential ties, see Income Tax Folio S5-F1-C1 , Determining an Individual's Residence Status ."
+      ]
+    },
+    {
+      "heading": "Determining your residency status?",
+      "paragraphs": [
+        "In general, you probably have not established significant residential ties with Canada if you:",
+        "return to your home country on a periodic basis or for a significant amount of time in the calendar year",
+        "move to another country when not attending university in Canada",
+        "However, many international students who study or carry on research in Canada do establish significant residential ties with Canada."
+      ]
+    },
+    {
+      "heading": "Resident of Canada",
+      "paragraphs": [
+        "You are a resident of Canada for income tax purposes if you establish significant residential ties with Canada."
+      ]
+    },
+    {
+      "heading": "Non-resident of Canada",
+      "paragraphs": [
+        "You are a non-resident of Canada for income tax purposes if you do not establish significant residential ties with Canada and you stay in Canada for less than 183 days during the year."
+      ]
+    },
+    {
+      "heading": "Deemed resident of Canada",
+      "paragraphs": [
+        "If you do not establish significant residential ties with Canada, you may be a deemed resident of Canada for income tax purposes if you meet all of the following conditions:",
+        "You stay in Canada for 183 days or more in a calendar year",
+        "You are not considered a resident of your home country under the terms of a tax treaty between Canada and that country"
+      ]
+    },
+    {
+      "heading": "Deemed non-residents of Canada",
+      "paragraphs": [
+        "If you establish significant residential ties with Canada and are considered a resident of another country that Canada has a tax treaty with, you may be considered a deemed non-resident of Canada for income tax purposes.",
+        "You are a deemed non-resident of Canada when your ties with the other country become such that, under the tax treaty , you are considered a resident of that other country.",
+        "As a deemed non-resident , the same rules apply to you as a non-resident of Canada."
+      ]
+    },
+    {
+      "heading": "For more information",
+      "paragraphs": [
+        "For more information on residency status, see Determining your residency status or Income Tax Folio S5-F1-C1 , Determining an Individual's Residence Status .",
+        "If you would like an opinion about your residency status, complete and submit Form NR74 , Determination of Residency Status (entering Canada) to the CRA ."
+      ]
+    },
+    {
+      "heading": "Your tax obligations",
+      "paragraphs": [
+        "Your residency status determines your income tax return filing requirements in Canada:",
+        "If you entered Canada during the year and have established significant residential ties with Canada, follow the filing requirements for newcomers to Canada",
+        "If you have not established significant residential ties and are not deemed to be a resident of Canada, follow the filing requirements for non-residents of Canada",
+        "If you are a deemed resident of Canada, follow the filing requirements for deemed residents of Canada",
+        "If you are a deemed non-resident of Canada, the rules that apply to non-residents of Canada also apply to you"
+      ]
+    }
+  ]
+}

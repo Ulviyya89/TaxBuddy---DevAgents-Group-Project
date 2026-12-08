@@ -1,0 +1,222 @@
+@import "tailwindcss";
+
+/*
+ * TaxBuddy design tokens. Every colour is a CSS variable so light and dark mode swap in one
+ * place; components use the Tailwind names below (bg-surface, text-ink-2, border-hairline…).
+ * Chart series colours are the validated data-viz palette (adjacent CVD ΔE ≥ 11 in both modes).
+ */
+:root {
+  color-scheme: light;
+  --bg: #f5f5f7;
+  --surface: #ffffff;
+  --surface-2: #f5f5f7;
+  --surface-3: #e8e8ed;
+  --material: rgba(250, 250, 252, 0.72);
+  /* ink-2 and ink-3 keep text at WCAG AA (4.5:1 or more) on bg, surface and surface-2. */
+  --ink: #1d1d1f;
+  --ink-2: #5c5c61;
+  --ink-3: #636368;
+  --hairline: rgba(0, 0, 0, 0.08);
+  --hairline-strong: rgba(0, 0, 0, 0.14);
+  --accent: #0071e3;
+  --accent-ink: #0066cc;
+  --accent-soft: rgba(0, 113, 227, 0.1);
+  --good: #0aac23;
+  --good-ink: #006c10;
+  --good-soft: rgba(10, 172, 35, 0.12);
+  --warning: #fbb315;
+  --warning-ink: #8a5a00;
+  --warning-soft: rgba(251, 179, 21, 0.16);
+  --critical: #dc3c3d;
+  --critical-ink: #b42424;
+  --critical-soft: rgba(220, 60, 61, 0.1);
+  --series-1: #1a6fd0;
+  --series-1-soft: #cce3fd;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --series-5: #ee7fac;
+  --grid: #ebebef;
+  --axis: #c7c7cc;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.04);
+  --shadow-lift: 0 2px 6px rgba(0, 0, 0, 0.06), 0 16px 40px rgba(0, 0, 0, 0.1);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #1c1c1e;
+  --surface-2: #2c2c2e;
+  --surface-3: #3a3a3c;
+  --material: rgba(28, 28, 30, 0.72);
+  --ink: #f5f5f7;
+  --ink-2: #a1a1a6;
+  --ink-3: #98989d;
+  --hairline: rgba(255, 255, 255, 0.1);
+  --hairline-strong: rgba(255, 255, 255, 0.16);
+  --accent: #0071e3;
+  --accent-ink: #4ea2ff;
+  --accent-soft: rgba(10, 132, 255, 0.18);
+  --good: #0aac23;
+  --good-ink: #53c556;
+  --good-soft: rgba(83, 197, 86, 0.16);
+  --warning-ink: #fbc94a;
+  --warning-soft: rgba(251, 179, 21, 0.16);
+  --critical-ink: #ff6b6b;
+  --critical-soft: rgba(220, 60, 61, 0.2);
+  --series-1: #2074d4;
+  --series-1-soft: #17355c;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+  --series-5: #e24d8b;
+  --grid: #2f2f33;
+  --axis: #48484a;
+  --shadow: 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --shadow-lift: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 20px 48px rgba(0, 0, 0, 0.6);
+}
+
+@theme inline {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-material: var(--material);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-good: var(--good);
+  --color-good-ink: var(--good-ink);
+  --color-good-soft: var(--good-soft);
+  --color-warning: var(--warning);
+  --color-warning-ink: var(--warning-ink);
+  --color-warning-soft: var(--warning-soft);
+  --color-critical: var(--critical);
+  --color-critical-ink: var(--critical-ink);
+  --color-critical-soft: var(--critical-soft);
+  --color-series-1: var(--series-1);
+  --color-series-1-soft: var(--series-1-soft);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
+  --color-series-4: var(--series-4);
+  --color-series-5: var(--series-5);
+  --shadow-card: var(--shadow);
+  --shadow-lift: var(--shadow-lift);
+  --radius-card: 18px;
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    min-height: 100dvh;
+    font-size: 15px;
+    line-height: 1.47;
+    letter-spacing: -0.01em;
+  }
+  ::selection {
+    background: var(--accent-soft);
+  }
+  :focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+    outline-offset: 2px;
+    border-radius: 10px;
+  }
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  select.appearance-none {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+  }
+  select.appearance-none::picker-icon {
+    display: none;
+  }
+}
+
+@layer components {
+  .large-title {
+    font-size: clamp(28px, 3.2vw, 34px);
+    line-height: 1.12;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    overflow-wrap: anywhere;
+  }
+  .hero-figure {
+    font-size: clamp(32px, 5vw, 56px);
+    line-height: 1.04;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@utility enter {
+  animation: enter 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: -200px 0;
+  }
+  to {
+    background-position: calc(200px + 100%) 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .chart-mark {
+    forced-color-adjust: none;
+  }
+}

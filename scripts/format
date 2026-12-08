@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# scripts/format — format Python files in place with ruff: the given files, or the
+# backend, tests and ml when called with no arguments. Other file types are skipped.
+# Contract: idempotent; running twice changes nothing the second time.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+RUFF=.venv/bin/ruff; [ -x "$RUFF" ] || RUFF=ruff
+if [ $# -eq 0 ]; then
+  "$RUFF" check --fix --quiet backend tests ml
+  exec "$RUFF" format --quiet backend tests ml
+fi
+files=()
+for f in "$@"; do case "$f" in *.py) files+=("$f") ;; esac; done
+[ ${#files[@]} -eq 0 ] && exit 0
+"$RUFF" check --fix --quiet "${files[@]}" || true
+exec "$RUFF" format --quiet "${files[@]}"
