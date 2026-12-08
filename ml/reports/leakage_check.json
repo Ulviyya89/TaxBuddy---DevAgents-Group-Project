@@ -1,0 +1,23 @@
+{
+  "train": {
+    "rows": 3225,
+    "macro_f1": 0.9318,
+    "accuracy": 0.9287
+  },
+  "val": {
+    "rows": 691,
+    "macro_f1": 0.9134,
+    "accuracy": 0.9074
+  },
+  "test_seen": {
+    "rows": 692,
+    "macro_f1": 0.8979,
+    "accuracy": 0.8902
+  },
+  "test_unseen": {
+    "rows": 1347,
+    "macro_f1": 0.3816,
+    "accuracy": 0.3734
+  },
+  "warnings": []
+}

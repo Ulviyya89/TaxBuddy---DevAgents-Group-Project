@@ -1,0 +1,18 @@
+                   precision    recall  f1-score   support
+
+        Bank Fees       0.93      0.91      0.92        94
+           Dining       0.21      0.22      0.21       114
+        Education       0.43      0.17      0.24       113
+        Groceries       0.08      0.09      0.08       120
+           Health       0.52      0.31      0.39       121
+          Housing       0.00      0.00      0.00       109
+           Income       0.76      0.95      0.85       108
+         Shopping       0.13      0.35      0.20       111
+    Subscriptions       0.60      0.27      0.37       129
+        Transfers       0.78      0.83      0.80       111
+        Transport       0.18      0.20      0.19       107
+Utilities & Phone       0.32      0.31      0.32       110
+
+         accuracy                           0.37      1347
+        macro avg       0.41      0.38      0.38      1347
+     weighted avg       0.41      0.37      0.37      1347
