@@ -33,13 +33,41 @@ This table follows the team's updated division of work.
 | Emmanuel | Synthetic transaction data, category labels, data quality checks and ML testing support |
 | Ulviyya Rahimova | Manual QA, test scenarios, bug reports with screenshots, user documentation and tax source-link checks |
 | Motunrayo | Transaction review, accounts, paycheques, savings/GICs, visualizations, Ask Buddy interface and frontend/API integration |
-| Natha | Tax document retrieval, citations, LLM and agent tools, retrieval accuracy and tool-selection evaluation |
+| Nhat (Nguyen Minh Nhat) | Tax document retrieval, citations, LLM and agent tools, retrieval accuracy and tool-selection evaluation |
 
-## Local setup
+## What is available to review
 
-Setup instructions are pending the first runnable build. Once the frontend and backend are merged, this section will give a new contributor the exact prerequisites, environment variables, database setup, sample data, launch commands and local app address. The setup is ready to publish when another teammate can follow it from a fresh clone and reach the dashboard.
+**Repository snapshot, December 8, 2026.** At the time of review, `main` held the proposal and QA documentation, including [Ulviyya’s merged README fix](https://github.com/Ulviyya89/TaxBuddy---DevAgents-Group-Project/pull/1). The two implementation branches below both started from that version of `main`. The team table above lists responsibilities. The evidence below identifies what each published branch contains.
 
-The proposed stack is React, Vite and Tailwind CSS for the interface, FastAPI and PostgreSQL for application data, MLflow for transaction-classification experiments, and Sentence Transformers with pgvector for tax document retrieval.
+| Contribution | Available in GitHub | What we could verify |
+| --- | --- | --- |
+| Emmanuel’s synthetic transaction dataset | [Open PR #2](https://github.com/Ulviyya89/TaxBuddy---DevAgents-Group-Project/pull/2) · [data dictionary](https://github.com/Ulviyya89/TaxBuddy---DevAgents-Group-Project/blob/a19bc2f2a45487a6c591e5121aca809adabf15d7/data/DATA_DICTIONARY.md) | Noisy bank descriptions, label errors, cleaning, 12 categories, and separate tests for familiar and unseen merchants. Rebuilding produced 6,060 raw rows and 5,955 clean rows. All seven dataset tests passed locally on the rebuilt data. |
+| Nhat’s application and analytics | [Application snapshot](https://github.com/Ulviyya89/TaxBuddy---DevAgents-Group-Project/tree/cbf1cbfa4263c85da188595622bf0bff44a5f6e6) · [technical README](https://github.com/Ulviyya89/TaxBuddy---DevAgents-Group-Project/blob/cbf1cbfa4263c85da188595622bf0bff44a5f6e6/README.md) | The branch contains React screens, a FastAPI backend, CSV import, financial calculations, receipt scanning, a category classifier, Ask Buddy, and retrieval from official tax documents. The code and reports were on the branch, awaiting integration into `main`. |
+| Divine and Motunrayo’s assigned frontend work | [Published branches](https://github.com/Ulviyya89/TaxBuddy---DevAgents-Group-Project/branches) | The application snapshot includes dashboard, navigation, financial screens and API calls. The published history did not identify separate commits from Divine or Motunrayo. Their individual contributions can be linked when confirmed. |
+
+### Reading the evaluation results
+
+| Run | Reported result | What it measures |
+| --- | --- | --- |
+| [Emmanuel’s logistic regression baseline](https://github.com/Ulviyya89/TaxBuddy---DevAgents-Group-Project/blob/a19bc2f2a45487a6c591e5121aca809adabf15d7/ml/reports/leakage_check.json) | Macro F1 **0.898** on familiar merchants and **0.382** on unseen merchants | Held-out stores in Emmanuel’s 12-category dataset were much harder to classify. |
+| [Nhat’s calibrated linear SVM](https://github.com/Ulviyya89/TaxBuddy---DevAgents-Group-Project/blob/cbf1cbfa4263c85da188595622bf0bff44a5f6e6/ml/reports/evaluation.md) | Macro F1 **0.970** on its test split and **0.700** on its unseen-merchant stress test | The app model used a separate 15-category dataset. The two branches’ scores come from different test sets. |
+| [Ask Buddy evaluation](https://github.com/Ulviyya89/TaxBuddy---DevAgents-Group-Project/blob/cbf1cbfa4263c85da188595622bf0bff44a5f6e6/evaluation/results/agent_router.v3.md) | Router v3 selected the expected tool and produced the expected answer on **20/20** evaluation questions after fixes | The team used those questions during debugging. A fresh question set is needed to estimate performance on new questions. |
+
+For integration, the category lists need an explicit mapping. For example, Emmanuel’s data uses `Transfers` and `Bank Fees`, while the app accepts `Transfer` and `Fees`. The dataset combines `Utilities & Phone` and the app has separate categories for them. The [November QA sample](https://github.com/Ulviyya89/TaxBuddy---DevAgents-Group-Project/blob/a19bc2f2a45487a6c591e5121aca809adabf15d7/data/samples/qa_sample_november_2026.csv) uses `Groceries` and `Transport`, which both branches recognize. [Application category list](https://github.com/Ulviyya89/TaxBuddy---DevAgents-Group-Project/blob/cbf1cbfa4263c85da188595622bf0bff44a5f6e6/backend/app/categories.py).
+
+## Run the application branch
+
+For the reviewed build, use a new checkout of Nhat’s branch. The repository’s setup scripts expect a Unix-style Python virtual environment. On Windows, run the following in **WSL**. The branch lists Python 3.11+, Node.js 20.19+, Docker for PostgreSQL/pgvector, and Ollama for the local language model.
+
+```bash
+git clone --branch nhat/analytics-ai https://github.com/Ulviyya89/TaxBuddy---DevAgents-Group-Project.git TaxBuddy-app
+cd TaxBuddy-app
+./scripts/setup
+ollama pull qwen2.5:3b
+./scripts/dev
+```
+
+Start Ollama before pulling the model. Open the app at `http://localhost:5173` and the API documentation at `http://localhost:8000/docs`. The development script falls back to SQLite and in-memory retrieval storage when Docker is unavailable. These are the branch’s launch instructions. The [QA checklist](TaxBuddy-Documentation/qa/TEST_CHECKLIST.md) records which components were exercised locally and which browser scenarios still need a run. [Setup script](https://github.com/Ulviyya89/TaxBuddy---DevAgents-Group-Project/blob/cbf1cbfa4263c85da188595622bf0bff44a5f6e6/scripts/setup) · [Development script](https://github.com/Ulviyya89/TaxBuddy---DevAgents-Group-Project/blob/cbf1cbfa4263c85da188595622bf0bff44a5f6e6/scripts/dev).
 
 ## Contributing
 
@@ -51,8 +79,8 @@ The proposed stack is React, Vite and Tailwind CSS for the interface, FastAPI an
 
 ## Before the final demonstration
 
-- [ ] Verify the setup on a fresh clone and add the tested commands above.
-- [ ] Link the implemented frontend, API, synthetic dataset and model files. Add the workflow diagram once it matches the implementation.
-- [ ] Add the team's measured ML and AI evaluation results, model explanations and CI test run.
+- [ ] Run the final merged app from a fresh clone and confirm the launch instructions.
+- [ ] After integration, point readers to the merged frontend, API, dataset, model and workflow diagram.
+- [ ] Confirm the final model and dataset used together, retain their evaluation reports and link the integrated CI run.
 - [ ] Update the user guide with actual screen labels and screenshots, then summarize the manual test results and remaining issues.
 
