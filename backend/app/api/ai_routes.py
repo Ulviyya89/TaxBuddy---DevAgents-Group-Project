@@ -102,9 +102,7 @@ def ask_stream(request: AskRequest, agent: Agent = Depends(get_agent)) -> Stream
     def events() -> Iterator[str]:
         history = [t.model_dump() for t in request.history]
         stream = (
-            agent._ask_events(request.question, history)
-            if history
-            else agent._ask_events(request.question)
+            agent._ask_events(request.question, history) if history else agent._ask_events(request.question)
         )
         for event in stream:
             if event["type"] == "done":
