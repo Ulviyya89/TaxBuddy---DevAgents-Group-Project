@@ -126,7 +126,11 @@ class Agent:
             else:
                 yield event
 
-    def _ask_events(self, question: str, history: list[dict[str, str]] | None = None) -> Iterator[dict[str, Any]]:
+    def _ask_events(
+        self,
+        question: str,
+        history: list[dict[str, str]] | None = None,
+    ) -> Iterator[dict[str, Any]]:
         question = question.strip()[:MAX_QUESTION_CHARS]
         yield {"type": "status", "stage": "routing"}
         try:

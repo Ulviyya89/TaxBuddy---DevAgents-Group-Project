@@ -84,7 +84,11 @@ def ask(
     The response shows the tool called, why, the computed data and any sources.
     """
     started = time.perf_counter()
-    response = agent.ask(request.question, [t.model_dump() for t in request.history]) if request.history else agent.ask(request.question)
+    response = (
+        agent.ask(request.question, [t.model_dump() for t in request.history])
+        if request.history
+        else agent.ask(request.question)
+    )
     _log_response(session, response, started)
     return response
 
@@ -97,7 +101,11 @@ def ask_stream(request: AskRequest, agent: Agent = Depends(get_agent)) -> Stream
 
     def events() -> Iterator[str]:
         history = [t.model_dump() for t in request.history]
-        stream = agent._ask_events(request.question, history) if history else agent._ask_events(request.question)
+        stream = (
+            agent._ask_events(request.question, history)
+            if history
+            else agent._ask_events(request.question)
+        )
         for event in stream:
             if event["type"] == "done":
                 response: AgentResponse = event["response"]
