@@ -1,0 +1,1 @@
+"""TaxBuddy backend application package."""

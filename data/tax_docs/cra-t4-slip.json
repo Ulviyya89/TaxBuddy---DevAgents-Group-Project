@@ -1,0 +1,296 @@
+{
+  "id": "cra-t4-slip",
+  "title": "T4 slip: Statement of Remuneration Paid",
+  "publisher": "Canada Revenue Agency",
+  "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4-statement-remuneration-paid.html",
+  "retrieved_on": "2026-12-06",
+  "sections": [
+    {
+      "heading": "Overview",
+      "paragraphs": [
+        "Personal income tax"
+      ]
+    },
+    {
+      "heading": "T4 slip: Statement of Remuneration Paid – Personal income tax",
+      "paragraphs": [
+        "For detailed information on the amounts shown in the boxes of your T4 slip, see the corresponding box number below the following image:"
+      ]
+    },
+    {
+      "heading": "Box 14 - Employment income - line 10100",
+      "paragraphs": [
+        "Enter this amount on line 10100 of your tax return."
+      ]
+    },
+    {
+      "heading": "Box 16/Box 17 - Employee's CPP/QPP contributions - line 30800 and line 22215",
+      "paragraphs": [
+        "Use the total of the amounts shown in boxes 16 and 17 of your T4 slips when you complete Schedule 8 or Form RC381, whichever applies, to calculate the amounts to claim on line 30800 and line 22215 of your tax return."
+      ]
+    },
+    {
+      "heading": "Boxes 16A and 17A – Employees’ second CPP/QPP contributions",
+      "paragraphs": [
+        "Use the total of the amounts shown in boxes 16A and 17A of your T4 slips when you complete Schedule 8 or Form RC381, whichever applies, to calculate the amount of second CPP or second QPP contributions to claim on line 22215 of your tax return."
+      ]
+    },
+    {
+      "heading": "Box 18 - Employee's EI premiums - line 31200",
+      "paragraphs": [
+        "Enter this amount on line 31200 of your tax return."
+      ]
+    },
+    {
+      "heading": "Box 20 - RPP contributions - line 20700",
+      "paragraphs": [
+        "Enter this amount on line 20700 of your tax return.",
+        "This amount includes past service contributions."
+      ]
+    },
+    {
+      "heading": "Box 22 - Income tax deducted - line 43700",
+      "paragraphs": [
+        "Enter this amount on line 43700 of your tax return."
+      ]
+    },
+    {
+      "heading": "Box 24 - EI insurable earnings",
+      "paragraphs": [
+        "This amount is the employment insurance (EI) insurable earnings that your employer used to calculate the amount of EI premiums that is shown in box 18 .",
+        "For more information on an employment insurance overpayment, go to line 45000 ."
+      ]
+    },
+    {
+      "heading": "Box 26 - CPP/QPP pensionable earnings",
+      "paragraphs": [
+        "This amount is the Canada Pension Plan/Quebec Pension Plan (CPP/QPP) pensionable earnings that your employer used to calculate the amount of CPP/QPP and CPP2/QPP2 contributions that is shown in box 16, box 16A, box 17 and box 17A .",
+        "For more information on a CPP or QPP overpayment, go to line 44800 ."
+      ]
+    },
+    {
+      "heading": "Box 44 - Union dues - line 21200",
+      "paragraphs": [
+        "Enter this amount on line 21200 of your tax return."
+      ]
+    },
+    {
+      "heading": "Box 45 - Employer-offered dental benefits",
+      "paragraphs": [
+        "For calendar year 2023 and after, your employer must indicate whether you or any of your family members were eligible , on December 31 of that year, to access any dental care insurance, or coverage of dental services of any kind, that they offered. These codes are reported to support the administration of the Canadian Dental Care Plan .",
+        "Do not report this amount on your income tax return.",
+        "For more information on the code entered on your T4 slip, go to T4 slip – Information for employers ."
+      ]
+    },
+    {
+      "heading": "Box 46 - Charitable donations - line 34900",
+      "paragraphs": [
+        "Enter this amount on line 1 of your Schedule 9, Donations and Gifts .",
+        "For more information, go to line 34900 ."
+      ]
+    },
+    {
+      "heading": "Box 52 - Pension adjustment - line 20600",
+      "paragraphs": [
+        "Generally, this amount represents the value of the benefits you earned in the year under a registered pension plan or a deferred profit-sharing plan.",
+        "This amount is not an income or a deduction. You only have to enter it on line 20600 of your return. The CRA will use it to calculate your RRSP/PRPP deduction limit for next year, which the CRA will show on your latest notice of assessment, notice of reassessment, or Form T1028, Your RRSP/PRPP Information for 2025.",
+        "If you have any questions about the amounts shown on your T4 slip, contact the issuer of the slip."
+      ]
+    },
+    {
+      "heading": "Box 55 - Employee's PPIP premiums",
+      "paragraphs": [
+        "If you were a resident of Quebec on December 31 of the tax year, see line 31205 for more information.",
+        "If you were a resident of a province or territory other than Quebec on December 31 of the tax year, see line 31200 for more information."
+      ]
+    },
+    {
+      "heading": "Box 56 - PPIP insurable earnings",
+      "paragraphs": [
+        "The amount shown in box 56 is the provincial parental insurance plan (PPIP) insurable earnings that your employer used to calculate the amount of PPIP premiums that is shown in box 55 ."
+      ]
+    },
+    {
+      "heading": "Other information",
+      "paragraphs": [
+        "The \"Other information\" area at the bottom of the T4 slip has boxes with codes and amounts that relate to employment commissions, taxable allowances and benefits, deductible amounts, fishers' income, and other entries if they apply."
+      ]
+    },
+    {
+      "heading": "Box 30 - Board and lodging",
+      "paragraphs": [
+        "Do not report this amount on your tax return. This amount is already included in box 14 ."
+      ]
+    },
+    {
+      "heading": "Box 31 - Special work site",
+      "paragraphs": [
+        "Do not report this amount on your tax return."
+      ]
+    },
+    {
+      "heading": "Box 32 - Travel in a prescribed zone",
+      "paragraphs": [
+        "Do not report this amount on your tax return. This amount is already included in box 14 ."
+      ]
+    },
+    {
+      "heading": "Box 33 - Medical travel assistance",
+      "paragraphs": [
+        "Do not report this amount on your tax return."
+      ]
+    },
+    {
+      "heading": "Box 34 - Personal use of employer's automobile or motor vehicle",
+      "paragraphs": [
+        "Do not report this amount on your tax return. This amount is already included in box 14 ."
+      ]
+    },
+    {
+      "heading": "Box 36 - Interest-free and low-interest loans",
+      "paragraphs": [
+        "Do not report this amount on your tax return. This amount is already included in box 14 ."
+      ]
+    },
+    {
+      "heading": "Box 38 - Security options benefits",
+      "paragraphs": [
+        "Do not report this amount on your tax return. This amount is already included in box 14 ."
+      ]
+    },
+    {
+      "heading": "Box 39 - Security options deduction 110(1)(d)",
+      "paragraphs": [
+        "Enter this amount on line 24900 of your return."
+      ]
+    },
+    {
+      "heading": "Box 40 - Other taxable allowances and benefits",
+      "paragraphs": [
+        "Do not report this amount on your tax return. This amount is already included in box 14 ."
+      ]
+    },
+    {
+      "heading": "Box 41 - Security options deduction 110(1)(d.1)",
+      "paragraphs": [
+        "Enter this amount on line 24900 of your tax return."
+      ]
+    },
+    {
+      "heading": "Box 42 - Employment commissions",
+      "paragraphs": [
+        "Enter this amount on line 10120 of your tax return.",
+        "This amount is already included in box 14 ."
+      ]
+    },
+    {
+      "heading": "Box 43 - Canadian Armed Forces personnel and police deduction",
+      "paragraphs": [
+        "Enter this amount on line 24400 of your tax return.",
+        "This amount is already included in box 14 ."
+      ]
+    },
+    {
+      "heading": "Box 66 - Eligible retiring allowances",
+      "paragraphs": [
+        "See line 13000 ."
+      ]
+    },
+    {
+      "heading": "Box 67 - Non-eligible retiring allowances",
+      "paragraphs": [
+        "See line 13000 ."
+      ]
+    },
+    {
+      "heading": "Box 69 - Indian Act (exempt income) - Non-Eligible retiring allowances",
+      "paragraphs": [
+        "Do not report this amount on your tax return."
+      ]
+    },
+    {
+      "heading": "Box 71 - Indian Act (exempt income) - Employment",
+      "paragraphs": [
+        "Do not report this amount on your tax return. See Form T90 . Do not enter this amount on line 10100 or lines 13499 to 14300."
+      ]
+    },
+    {
+      "heading": "Box 74 - Past service contributions for 1989 or earlier years while a contributor.",
+      "paragraphs": [
+        "See line 20700 ."
+      ]
+    },
+    {
+      "heading": "Box 75 - Past service contributions for 1989 or earlier years while not a contributor",
+      "paragraphs": [
+        "See line 20700 ."
+      ]
+    },
+    {
+      "heading": "Box 77 - Workers' compensation benefits repaid to the employer",
+      "paragraphs": [
+        "Enter this amount on line 22900 of your tax return."
+      ]
+    },
+    {
+      "heading": "Box 78 - Fishers - Gross income",
+      "paragraphs": [
+        "See Form T2121 . Do not enter this amount on line 10100 of your tax return."
+      ]
+    },
+    {
+      "heading": "Box 79 - Fishers - Net partnership amount",
+      "paragraphs": [
+        "See Form T2121 . Do not enter this amount on line 10100 of your tax return."
+      ]
+    },
+    {
+      "heading": "Box 80 - Fishers - Shareperson amount",
+      "paragraphs": [
+        "See Form T2121 . Do not enter this amount on line 10100 of your tax return."
+      ]
+    },
+    {
+      "heading": "Box 81 - Placement or employment agency workers – Gross income",
+      "paragraphs": [
+        "See Form T2125 . Do not enter this amount on line 10100 of your tax return."
+      ]
+    },
+    {
+      "heading": "Box 82 - Taxi drivers and drivers of other passenger - carrying vehicles – Gross income",
+      "paragraphs": [
+        "See Form T2125 . Do not enter this amount on line 10100 of your tax return."
+      ]
+    },
+    {
+      "heading": "Box 83 - Barbers or hairdressers – Gross income",
+      "paragraphs": [
+        "See Form T2125 . Do not enter this amount on line 10100 of your tax return."
+      ]
+    },
+    {
+      "heading": "Box 85 - Employee-paid premiums for private health services plans",
+      "paragraphs": [
+        "See line 33099 and 33199 ."
+      ]
+    },
+    {
+      "heading": "Box 86 - Security options election",
+      "paragraphs": [
+        "Do not report this amount on your tax return. This amount is already included in box 14 ."
+      ]
+    },
+    {
+      "heading": "Box 87 - Emergency services volunteer exempt amount",
+      "paragraphs": [
+        "See \"Emergency services volunteers\" at line 10100 , and the information at lines 31220 and 31240 ."
+      ]
+    },
+    {
+      "heading": "Box 88 - Indian Act (exempt income) - Self-employment",
+      "paragraphs": [
+        "Do not report this amount on your tax return. See Form T90 . Do not enter this amount on line 10100 or lines 13499 to 14300."
+      ]
+    }
+  ]
+}

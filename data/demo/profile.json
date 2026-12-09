@@ -1,0 +1,22 @@
+{
+  "_note": "Synthetic demo profile. No real person, account or employer.",
+  "display_name": "Alex",
+  "accounts": [
+    {"name": "Chequing", "kind": "chequing", "institution": "Demo Bank", "balance": "2140.55", "csv_account": "chequing"},
+    {"name": "Savings", "kind": "savings", "institution": "Demo Bank", "balance": "3600.00", "interest_rate": 2.5, "csv_account": "savings"},
+    {"name": "1-year GIC", "kind": "gic", "institution": "Demo Bank", "balance": "5000.00", "interest_rate": 3.4, "maturity_date": "2026-12-28"}
+  ],
+  "paycheques": [
+    {"employer": "Demo Employer Inc.", "pay_date": "2026-09-15", "gross": "1750.00", "income_tax": "225.85", "cpp": "95.45", "ei": "28.70", "other_deductions": "0.00", "net": "1400.00"},
+    {"employer": "Demo Employer Inc.", "pay_date": "2026-09-30", "gross": "1750.00", "income_tax": "225.85", "cpp": "95.45", "ei": "28.70", "other_deductions": "0.00", "net": "1400.00"},
+    {"employer": "Demo Employer Inc.", "pay_date": "2026-10-15", "gross": "1750.00", "income_tax": "225.85", "cpp": "95.45", "ei": "28.70", "other_deductions": "0.00", "net": "1400.00"},
+    {"employer": "Demo Employer Inc.", "pay_date": "2026-10-30", "gross": "1750.00", "income_tax": "225.85", "cpp": "95.45", "ei": "28.70", "other_deductions": "0.00", "net": "1400.00"},
+    {"employer": "Demo Employer Inc.", "pay_date": "2026-11-15", "gross": "1750.00", "income_tax": "225.85", "cpp": "95.45", "ei": "28.70", "other_deductions": "0.00", "net": "1400.00"},
+    {"employer": "Demo Employer Inc.", "pay_date": "2026-11-30", "gross": "1750.00", "income_tax": "225.85", "cpp": "95.45", "ei": "28.70", "other_deductions": "0.00", "net": "1400.00"}
+  ],
+  "goals": [
+    {"name": "Emergency fund", "target_amount": "5000.00", "saved_amount": "3600.00", "target_date": "2027-06-30"},
+    {"name": "Winter trip home", "target_amount": "1800.00", "saved_amount": "450.00", "target_date": "2027-04-15"}
+  ],
+  "budgets": {"Groceries": "200.00", "Dining": "80.00", "Transport": "150.00", "Subscriptions": "30.00", "Shopping": "100.00"}
+}

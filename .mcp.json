@@ -1,0 +1,5 @@
+{
+  "$schema": "https://json.schemastore.org/mcp.json",
+  "_comment": "Project-scoped MCP servers, shared with your team via git. Each server gives Claude extra tools (databases, browsers, APIs). Empty on purpose: every server listed here starts in every session, and connects without asking under `claude -p`. Add with `claude mcp add --scope project`; see README.md for an example entry.",
+  "mcpServers": {}
+}

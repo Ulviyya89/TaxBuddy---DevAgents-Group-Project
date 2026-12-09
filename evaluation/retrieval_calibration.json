@@ -1,0 +1,23 @@
+{
+  "description": "Separate from the agent test set: used only to choose the retrieval no-match threshold for each embedder.",
+  "in_scope": [
+    {"query": "What does box 22 on my T4 mean?", "expected_docs": ["cra-t4-slip"]},
+    {"query": "How do I claim my tuition fees?", "expected_docs": ["cra-line-32300-tuition", "cra-p105-students", "cra-t2202"]},
+    {"query": "What is the Ontario Sales Tax Credit?", "expected_docs": ["on-trillium-benefit"]},
+    {"query": "Who issues the tuition and enrolment certificate?", "expected_docs": ["cra-t2202", "cra-line-32300-tuition", "cra-p105-students"]},
+    {"query": "Is a bursary taxable income?", "expected_docs": ["cra-p105-students", "cra-t4a-slip"]},
+    {"query": "Am I a resident of Canada for tax purposes while studying here?", "expected_docs": ["cra-international-students", "cra-newcomers", "cra-p105-students"]},
+    {"query": "What is box 105 on a T4A slip?", "expected_docs": ["cra-t4a-slip", "cra-p105-students"]},
+    {"query": "Can a volunteer prepare my tax return?", "expected_docs": ["cra-free-tax-clinics", "cra-newcomers"]}
+  ],
+  "out_of_scope": [
+    "What is the sales tax rate in Texas?",
+    "How do I file a tax return in Australia?",
+    "Which credit card is best for students?",
+    "How are crypto mining rewards taxed in Germany?",
+    "What is the rebate for the Maple Leaf summer festival?",
+    "How do I cook rice in a pot?",
+    "What is the inheritance tax rate in the United Kingdom?",
+    "How do I renew my driver's licence?"
+  ]
+}

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# scripts/build — type-check and bundle the frontend into frontend/dist/. The backend
+# runs from source (scripts/dev), so it has no build step.
+# Contract: exit 0 = artifact produced, non-zero = build failure.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+npm --prefix frontend run build
+test -f frontend/dist/index.html

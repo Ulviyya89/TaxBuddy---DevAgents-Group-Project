@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# scripts/setup — create .venv with the backend's Python dependencies and install the
+# frontend's npm packages. Contract: idempotent, non-interactive, exit 0 on success.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+[ -d .venv ] || python3 -m venv .venv
+# Environments created by uv have no pip; add it if missing.
+.venv/bin/python -m pip --version >/dev/null 2>&1 || .venv/bin/python -m ensurepip --upgrade >/dev/null
+.venv/bin/python -m pip install --quiet --upgrade pip
+.venv/bin/python -m pip install --quiet -r backend/requirements.txt
+
+# npm ci wipes node_modules, so only run it when the lockfile changed since the last install.
+if [ ! -f frontend/node_modules/.package-lock.json ] || [ frontend/package-lock.json -nt frontend/node_modules/.package-lock.json ]; then
+  npm ci --prefix frontend --no-audit --no-fund --loglevel=error
+fi
+
+[ -f .env ] || { cp .env.example .env && echo "Created .env from .env.example; edit it if needed."; }

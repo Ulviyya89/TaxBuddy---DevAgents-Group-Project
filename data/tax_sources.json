@@ -1,0 +1,62 @@
+[
+  {
+    "id": "cra-t4-slip",
+    "title": "T4 slip: Statement of Remuneration Paid",
+    "publisher": "Canada Revenue Agency",
+    "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4-statement-remuneration-paid.html"
+  },
+  {
+    "id": "cra-t4a-slip",
+    "title": "T4A slip: Statement of Pension, Retirement, Annuity, and Other Income",
+    "publisher": "Canada Revenue Agency",
+    "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4a-slip.html"
+  },
+  {
+    "id": "cra-line-32300-tuition",
+    "title": "Line 32300 – Your tuition, education, and textbook amounts",
+    "publisher": "Canada Revenue Agency",
+    "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-32300-your-tuition-education-textbook-amounts.html"
+  },
+  {
+    "id": "cra-t2202",
+    "title": "T2202 Tuition and Enrolment Certificate",
+    "publisher": "Canada Revenue Agency",
+    "url": "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/completing-slips-summaries/t2202-information-return.html"
+  },
+  {
+    "id": "cra-p105-students",
+    "title": "P105 – Students and Income Tax",
+    "publisher": "Canada Revenue Agency",
+    "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/p105/p105-students-income-tax.html"
+  },
+  {
+    "id": "cra-international-students",
+    "title": "International students studying in Canada",
+    "publisher": "Canada Revenue Agency",
+    "url": "https://www.canada.ca/en/revenue-agency/services/tax/international-non-residents/individuals-leaving-entering-canada-non-residents/international-students-studying-canada.html"
+  },
+  {
+    "id": "cra-newcomers",
+    "title": "Newcomers to Canada and the CRA",
+    "publisher": "Canada Revenue Agency",
+    "url": "https://www.canada.ca/en/revenue-agency/services/tax/international-non-residents/individuals-leaving-entering-canada-non-residents/newcomers-canada-immigrants.html"
+  },
+  {
+    "id": "cra-filing-first-time",
+    "title": "Filing taxes for the first time",
+    "publisher": "Canada Revenue Agency",
+    "url": "https://www.canada.ca/en/revenue-agency/campaigns/life-events/filing-taxes-first-time.html"
+  },
+  {
+    "id": "cra-free-tax-clinics",
+    "title": "Community Volunteer Income Tax Program (free tax clinics)",
+    "publisher": "Canada Revenue Agency",
+    "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/community-volunteer-income-tax-program.html"
+  },
+  {
+    "id": "on-trillium-benefit",
+    "title": "Ontario Trillium Benefit",
+    "publisher": "Government of Ontario",
+    "url": "https://www.ontario.ca/page/ontario-trillium-benefit"
+  }
+]

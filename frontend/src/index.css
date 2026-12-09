@@ -1,0 +1,357 @@
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "tailwindcss";
+
+/*
+ * TaxBuddy design tokens. Every colour is a CSS variable so light and dark mode swap in one
+ * place; components use the Tailwind names below (bg-surface, text-ink-2, border-hairline…).
+ * Warm pastel chart palette; accessibility validation pending.
+ */
+:root {
+  color-scheme: light;
+  --bg: #EFE7DE;
+  --surface: #FFFCF8;
+  --surface-2: #E8DBCE;
+  --surface-3: #DCC7B5;
+  --material: rgba(229, 214, 199, 0.94);
+  --ink: #392B24;
+  --ink-2: #6B584B;
+  --ink-3: #6E5E53;
+  --hairline: rgba(139, 99, 75, 0.12);
+  --hairline-strong: rgba(139, 99, 75, 0.24);
+  --accent: #79543D;
+  --accent-ink: #79543D;
+  --accent-soft: #E5D6C7;
+  --good: #8EAD94;
+  --good-ink: #426B4B;
+  --good-soft: #E8F0E7;
+  --warning: #E6C486;
+  --warning-ink: #795B27;
+  --warning-soft: #F8EEDB;
+  --critical: #C98070;
+  --critical-ink: #A34E40;
+  --critical-soft: #F7E8E3;
+  --series-1: #8B634B;
+  --series-1-soft: #EADBCD;
+  --series-2: #36587A;
+  --series-3: #8EAD94;
+  --series-4: #D5AB62;
+  --series-5: #9B8BAE;
+  --grid: #EEE7DF;
+  --axis: #B5A598;
+  --shadow: 0 2px 4px rgba(57,43,36,.025), 0 6px 24px rgba(57,43,36,.045);
+  --shadow-lift: 0 4px 12px rgba(57,43,36,.06), 0 16px 40px rgba(57,43,36,.08);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #211B18;
+  --surface: #2D2521;
+  --surface-2: #392F29;
+  --surface-3: #493B32;
+  --material: rgba(45,37,33,.88);
+  --ink: #FAF5EF;
+  --ink-2: #D4C4B7;
+  --ink-3: #BAA99C;
+  --hairline: rgba(214,191,169,.12);
+  --hairline-strong: rgba(214,191,169,.24);
+  --accent: #9B7055;
+  --accent-ink: #E0BDA3;
+  --accent-soft: #49372C;
+  --good: #8EAD94;
+  --good-ink: #B4D4B8;
+  --good-soft: #304137;
+  --warning: #E6C486;
+  --warning-ink: #E6C486;
+  --warning-soft: #493D29;
+  --critical: #C98070;
+  --critical-ink: #F0A89A;
+  --critical-soft: #4B302A;
+  --series-1: #D6BFA9;
+  --series-1-soft: #594336;
+  --series-2: #7393BD;
+  --series-3: #8EAD94;
+  --series-4: #E6C486;
+  --series-5: #B5A2C9;
+  --grid: #40352E;
+  --axis: #887568;
+  --shadow: 0 2px 12px rgba(0,0,0,.15);
+  --shadow-lift: 0 16px 40px rgba(0,0,0,.3);
+}
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans Variable", "Segoe UI", Arial, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-material: var(--material);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-good: var(--good);
+  --color-good-ink: var(--good-ink);
+  --color-good-soft: var(--good-soft);
+  --color-warning: var(--warning);
+  --color-warning-ink: var(--warning-ink);
+  --color-warning-soft: var(--warning-soft);
+  --color-critical: var(--critical);
+  --color-critical-ink: var(--critical-ink);
+  --color-critical-soft: var(--critical-soft);
+  --color-series-1: var(--series-1);
+  --color-series-1-soft: var(--series-1-soft);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
+  --color-series-4: var(--series-4);
+  --color-series-5: var(--series-5);
+  --shadow-card: var(--shadow);
+  --shadow-lift: var(--shadow-lift);
+  --radius-card: 20px;
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    min-height: 100dvh;
+    font-size: 15px;
+    line-height: 1.47;
+    letter-spacing: -0.01em;
+  }
+  ::selection {
+    background: var(--accent-soft);
+  }
+  :focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+    outline-offset: 2px;
+    border-radius: 10px;
+  }
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  select.appearance-none {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+  }
+  select.appearance-none::picker-icon {
+    display: none;
+  }
+}
+
+@layer components {
+  .large-title {
+    font-size: clamp(28px, 3.2vw, 34px);
+    line-height: 1.12;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    overflow-wrap: anywhere;
+  }
+  .hero-figure {
+    font-size: clamp(30px, 4vw, 46px);
+    line-height: 1.04;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@utility enter {
+  animation: enter 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: -200px 0;
+  }
+  to {
+    background-position: calc(200px + 100%) 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .chart-mark {
+    forced-color-adjust: none;
+  }
+}
+
+/* Dashboard financial summary */
+.dashboard-metrics > * {
+  min-width: 0;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--hairline);
+  background: var(--surface-2);
+}
+
+.dashboard-metrics > :nth-child(1) {
+  background: var(--good-soft);
+}
+
+.dashboard-metrics > :nth-child(2) {
+  background: var(--critical-soft);
+}
+
+.dashboard-metrics > :nth-child(3) {
+  background: var(--accent-soft);
+}
+
+
+/* Dashboard refinement v2: income and spending are amounts, not states, so they stay
+   neutral. Only a surplus (good) or a deficit (critical) gets a status colour. */
+.dashboard-metrics > .metric-income,
+.dashboard-metrics > .metric-spending {
+  background: var(--surface-2);
+}
+
+.dashboard-metrics > .metric-surplus {
+  background: var(--good-soft);
+}
+
+.dashboard-metrics > .metric-deficit {
+  background: var(--critical-soft);
+}
+
+.metric-surplus .tracking-tight {
+  color: var(--good-ink);
+}
+
+.metric-deficit .tracking-tight {
+  color: var(--critical-ink);
+}
+
+.dashboard-metrics .tracking-tight {
+  font-size: clamp(18px, 2vw, 26px);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--hairline-strong) transparent;
+}
+
+.hero-figure {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+
+/* Final UI polish */
+
+main {
+  min-width: 0;
+}
+
+main article {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+button, a, input, select, textarea, summary {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+details > summary {
+  transition: color 150ms ease;
+}
+
+details > summary:hover {
+  color: var(--accent-ink);
+}
+
+fieldset button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.dashboard-metrics > .metric-surplus {
+  background: var(--good-soft);
+}
+
+.dashboard-metrics > .metric-deficit {
+  background: var(--critical-soft);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--hairline-strong) transparent;
+}
+
+@media (max-width: 640px) {
+  .hero-figure {
+    font-size: clamp(28px, 8vw, 40px);
+    overflow-wrap: anywhere;
+  }
+
+  .dashboard-metrics > * {
+    min-width: 0;
+  }
+
+  dialog {
+    max-width: calc(100vw - 24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# scripts/lint — static analysis: ruff on the Python code, TypeScript on the frontend.
+# Read-only (formatting is scripts/format). Contract: exit 0 = clean. Non-interactive.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+RUFF=.venv/bin/ruff; [ -x "$RUFF" ] || RUFF=ruff
+"$RUFF" check backend tests ml
+"$RUFF" format --check backend tests ml
+npm --prefix frontend run typecheck --silent

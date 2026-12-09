@@ -1,0 +1,39 @@
+id,date,description,amount,category,account
+s01,2026-09-01,Demo Property Mgmt,-950.00,Housing,chequing
+s02,2026-09-02,Demo Transit Monthly Pass,-128.00,Transport,chequing
+s03,2026-09-05,Demo Mobile,-45.00,Phone,chequing
+s04,2026-09-06,Demo Fresh Market,-64.20,Groceries,chequing
+s05,2026-09-12,NETFLIX.COM 8473,-16.49,Subscriptions,chequing
+s06,2026-09-13,Demo Bistro,-38.50,Dining,chequing
+s07,2026-09-15,Payroll Demo Employer,1400.00,Income,chequing
+s08,2026-09-16,Transfer to savings,-300.00,,chequing
+s09,2026-09-16,Transfer from chequing,300.00,,savings
+s10,2026-09-19,Demo Corner Grocery,-41.35,Groceries,chequing
+s11,2026-09-20,SPOTIFY P1A2B3,-11.99,Subscriptions,chequing
+s12,2026-09-30,Payroll Demo Employer,1400.00,Income,chequing
+o01,2026-10-01,Demo Property Mgmt,-950.00,Housing,chequing
+o02,2026-10-04,Demo Fresh Market,-58.75,Groceries,chequing
+o03,2026-10-05,Demo Mobile,-45.00,Phone,chequing
+o04,2026-10-07,Demo Bus Fare,-10.00,Transport,chequing
+o05,2026-10-09,Demo Bistro,-42.00,Dining,chequing
+o06,2026-10-12,NETFLIX.COM 1192,-16.49,Subscriptions,chequing
+o07,2026-10-15,Payroll Demo Employer,1400.00,Income,chequing
+o08,2026-10-18,Demo Corner Grocery,-47.10,Groceries,chequing
+o09,2026-10-20,SPOTIFY P4C5D6,-11.99,Subscriptions,chequing
+o10,2026-10-23,Demo Pizza,-26.50,Dining,chequing
+o11,2026-10-25,Demo Outlet,-89.99,Shopping,chequing
+o12,2026-10-30,Payroll Demo Employer,1400.00,Income,chequing
+n01,2026-11-01,Demo Property Mgmt,-950.00,Housing,chequing
+n02,2026-11-03,Demo Fresh Market,-32.40,Groceries,chequing
+n03,2026-11-05,Demo Mobile,-45.00,Phone,chequing
+n04,2026-11-10,Demo Corner Grocery,-17.60,Groceries,chequing
+n05,2026-11-11,Demo Bus Fare,-10.00,Transport,chequing
+n06,2026-11-12,NETFLIX.COM 5521,-16.49,Subscriptions,chequing
+n07,2026-11-14,Demo Bistro,-35.25,Dining,chequing
+n08,2026-11-15,Payroll Demo Employer,1400.00,Income,chequing
+n09,2026-11-16,Transfer to savings,-300.00,,chequing
+n10,2026-11-16,Transfer from chequing,300.00,,savings
+n11,2026-11-20,SPOTIFY P7E8F9,-11.99,Subscriptions,chequing
+n12,2026-11-21,Demo Bus Fare,-10.00,Transport,chequing
+n13,2026-11-22,E-transfer to Sam,-25.00,Personal,chequing
+n14,2026-11-30,Payroll Demo Employer,1400.00,Income,chequing

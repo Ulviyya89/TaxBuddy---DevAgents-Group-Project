@@ -1,0 +1,45 @@
+# Claude Code — personal / machine-local files (do NOT commit)
+.claude/settings.local.json
+CLAUDE.local.md
+.claude/agent-memory-local/
+
+# Claude Code — keep these tracked (shared with your team):
+#   .claude/settings.json
+#   .claude/skills/
+#   .claude/agents/
+#   .claude/rules/
+#   .claude/hooks/
+#   CLAUDE.md
+#   .mcp.json
+
+# Secrets
+.env
+.env.*
+!.env.example
+secrets/
+
+# Dependencies / build output
+node_modules/
+dist/
+build/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# ML experiment output (MLflow local tracking)
+mlruns/
+mlartifacts/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Local SQLite fallback database and MLflow tracking store
+data/taxbuddy.db
+ml/mlflow.db
+ml/mlruns/
+mlflow.db

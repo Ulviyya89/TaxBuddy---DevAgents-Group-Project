@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# scripts/test — run the backend (pytest) and frontend (Vitest) suites.
+# Extra args are forwarded to pytest and run only the backend:
+#   ./scripts/test tests/test_finance.py -k transfer
+# Contract: exit 0 = all green, non-zero = failures. Non-interactive.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+PY=.venv/bin/python; [ -x "$PY" ] || PY=python3
+if [ $# -gt 0 ]; then exec "$PY" -m pytest "$@"; fi
+"$PY" -m pytest
+npm --prefix frontend test --silent

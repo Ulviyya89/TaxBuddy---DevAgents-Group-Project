@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# scripts/train — regenerate the synthetic labelled transactions (seeded, so identical
+# each run) and retrain the category classifier. Writes ml/artifacts/ (model + model
+# card), ml/reports/ and an MLflow run in ml/mlflow.db (view: .venv/bin/mlflow ui
+# --backend-store-uri sqlite:///ml/mlflow.db). Contract: exit 0 = model saved.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+PY=.venv/bin/python; [ -x "$PY" ] || PY=python3
+"$PY" ml/generate_data.py
+"$PY" ml/train.py

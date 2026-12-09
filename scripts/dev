@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# scripts/dev — run TaxBuddy locally: PostgreSQL + pgvector in Docker (when Docker is
+# available), the FastAPI backend on :8000 and the Vite frontend on :5173.
+# Open http://localhost:5173. Ctrl-C stops the backend and frontend; the database keeps
+# running (stop it with `docker compose down`).
+# Contract: runs in the foreground, logs to stdout/stderr.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# Load .env without overriding variables already set in the shell (as dotenv does).
+if [ -f .env ]; then
+  preset=$(export -p)
+  set -a; . ./.env; set +a
+  eval "$preset"
+fi
+
+if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
+  docker compose up --detach --wait db
+else
+  echo "Docker isn't running: using the SQLite file data/taxbuddy.db instead of PostgreSQL." >&2
+  unset DATABASE_URL
+  export VECTOR_STORE=memory
+fi
+
+(cd backend && exec ../.venv/bin/uvicorn app.main:app --reload --port 8000) &
+api=$!
+trap 'kill "$api" 2>/dev/null' EXIT INT TERM
+npm --prefix frontend run dev -- --strictPort

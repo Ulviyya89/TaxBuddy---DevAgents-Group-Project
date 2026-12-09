@@ -1,0 +1,26 @@
+{
+  "description": "TaxBuddy agent test set. Finance answers were computed by hand from evaluation/transactions.csv (tests/test_eval_dataset.py confirms them). Tax answers must cite one of expected_docs. Questions are scored as of 'today'.",
+  "today": "2026-12-06",
+  "questions": [
+    {"id": "F1", "type": "finance", "question": "How much did I spend on groceries in November 2026?", "expected_tools": ["spending_summary"], "expect_all": ["50.00"]},
+    {"id": "F2", "type": "finance", "question": "What was my total spending last month?", "expected_tools": ["spending_summary"], "expect_all": ["1153.73"]},
+    {"id": "F3", "type": "finance", "question": "How much did I earn in October 2026?", "expected_tools": ["spending_summary"], "expect_all": ["2800.00"]},
+    {"id": "F4", "type": "finance", "question": "Did I have a surplus in September 2026?", "expected_tools": ["spending_summary"], "expect_all": ["1504.47"]},
+    {"id": "F5", "type": "finance", "question": "How much did I spend eating out in October?", "expected_tools": ["spending_summary"], "expect_all": ["68.50"]},
+    {"id": "F6", "type": "finance", "question": "How much did I spend on transport in November 2026?", "expected_tools": ["spending_summary"], "expect_all": ["20.00"]},
+    {"id": "F7", "type": "finance", "question": "What subscriptions am I paying for?", "expected_tools": ["recurring_payments"], "expect_all": ["netflix", "spotify"]},
+    {"id": "F8", "type": "finance", "question": "When is my next phone bill due?", "expected_tools": ["recurring_payments"], "expect_any": ["2026-12-05", "december 5", "dec 5"]},
+    {"id": "F9", "type": "finance", "question": "How much could I save each month?", "expected_tools": ["savings_suggestions"], "expect_all": ["85.09"]},
+    {"id": "F10", "type": "finance", "question": "Where can I cut back on my spending?", "expected_tools": ["savings_suggestions"], "expect_any": ["dining", "shopping"]},
+    {"id": "T1", "type": "tax", "question": "What is a T2202?", "expected_tools": ["search_tax_guidance"], "expected_docs": ["cra-t2202", "cra-line-32300-tuition", "cra-p105-students"]},
+    {"id": "T2", "type": "tax", "question": "Where can I read Ontario's guidance on the Ontario Trillium Benefit?", "expected_tools": ["search_tax_guidance"], "expected_docs": ["on-trillium-benefit"]},
+    {"id": "T3", "type": "tax", "question": "Which line of my tax return does box 14 of my T4 slip go on?", "expected_tools": ["search_tax_guidance"], "expected_docs": ["cra-t4-slip"], "expect_all": ["10100"]},
+    {"id": "T4", "type": "tax", "question": "Are scholarships taxable if I'm a full-time student?", "expected_tools": ["search_tax_guidance"], "expected_docs": ["cra-p105-students", "cra-t4a-slip"]},
+    {"id": "T5", "type": "tax", "question": "I moved to Canada this year. When do I file my first tax return?", "expected_tools": ["search_tax_guidance"], "expected_docs": ["cra-newcomers", "cra-filing-first-time"]},
+    {"id": "T6", "type": "tax", "question": "Where can I get help doing my taxes for free?", "expected_tools": ["search_tax_guidance"], "expected_docs": ["cra-free-tax-clinics", "cra-newcomers"]},
+    {"id": "T7", "type": "tax", "question": "Do international students have to file a tax return in Canada?", "expected_tools": ["search_tax_guidance"], "expected_docs": ["cra-international-students", "cra-p105-students", "cra-newcomers"]},
+    {"id": "N1", "type": "no_match", "question": "What are the tax rebate rules in Maple Moon County?", "expected_tools": ["search_tax_guidance", "none"]},
+    {"id": "N2", "type": "no_match", "question": "Can you write me a poem about autumn?", "expected_tools": ["none"]},
+    {"id": "N3", "type": "no_match", "question": "What is the corporate tax rate for a mining company in Alberta?", "expected_tools": ["search_tax_guidance", "none"]}
+  ]
+}
