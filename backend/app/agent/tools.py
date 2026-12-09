@@ -22,6 +22,7 @@ from app.finance import (
     suggest_savings,
     summarize,
 )
+from app.finance.models import INCOME_CATEGORY, same_category
 from app.rag.retriever import Retriever
 
 from .schemas import SourceRef
@@ -293,6 +294,12 @@ def _spending_summary(source: TransactionSource, args: SpendingArgs) -> ToolResu
     )
     s = summarize(all_tx, args.start_date, args.end_date, filter_arg)
     data = to_jsonable(s)
+    if targets:
+        # Income and surplus mean nothing for one spending category (the "surplus" would just
+        # be minus the spending), so leave them out rather than let the explanation quote them.
+        data.pop("surplus", None)
+        if not any(same_category(t, INCOME_CATEGORY) for t in targets):
+            data.pop("income", None)
     if targets and len(targets) > 1 and label:
         data["category"] = f"{label} ({' & '.join(targets)})"
         data["matched_categories"] = list(targets)
@@ -330,9 +337,19 @@ def _recurring(source: TransactionSource, _: NoArgs) -> ToolResult:
         for p in payments
     )
     total = sum((p.monthly_cost for p in payments), Decimal("0.00"))
+    # Two totals with names that say what they cover, so an answer about subscriptions can't
+    # pass off the total that includes rent and bills as the cost of the subscriptions.
+    subscriptions = sum(
+        (p.monthly_cost for p in payments if same_category(p.category, "Subscriptions")), Decimal("0.00")
+    )
     return ToolResult(
-        data={"payments": to_jsonable(payments), "total_monthly_cost": str(total)},
-        summary=f"Your recurring payments: {lines}. Together they cost about {cad(total)} a month.",
+        data={
+            "payments": to_jsonable(payments),
+            "subscriptions_monthly_cost": str(subscriptions),
+            "all_regular_payments_monthly_cost": str(total),
+        },
+        summary=f"Your recurring payments: {lines}. Together they cost about {cad(total)} a month, "
+        f"of which subscriptions are {cad(subscriptions)}.",
     )
 
 

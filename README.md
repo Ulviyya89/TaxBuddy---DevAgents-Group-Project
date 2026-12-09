@@ -194,7 +194,7 @@ The fixes were found on this same question set, so 20/20 overstates accuracy on 
   2. Python runs the tool.
   3. The LLM explains the result in a fixed JSON format.
   4. Python checks the answer. A finance answer that states an amount not in the computed data is replaced by a fixed sentence. A tax answer may cite only the passages it was given, and with no supporting passage the reply is "no match".
-- **Prompt files** (in [prompts/](prompts/README.md), with each version's score): `router.v1.md`, `router.v2.md` and `router.v3.md` (tool choice, v3 in use), `finance_answer.v1.md`, `tax_answer.v1.md` and `tax_answer.v2.md` (v2 in use: it names the tax year a figure applies to), `receipt_extract.v1.md` (receipt scanning), and `question_rewrite.v1.md` (turns a follow-up such as "and groceries?" into a full question from the last four turns, only when there is history).
+- **Prompt files** (in [prompts/](prompts/README.md), with each version's score): `router.v1.md`, `router.v2.md` and `router.v3.md` (tool choice, v3 in use), `finance_answer.v1.md`, `tax_answer.v1.md` and `tax_answer.v2.md` (v2 in use: it names the tax year a figure applies to), `receipt_extract.v1.md` (receipt scanning), and `question_rewrite.v1.md` to `question_rewrite.v3.md` (v3 in use: turns a follow-up such as "and groceries?" into a full question from the last four turns, only when there is history. On 14 test follow-ups it routes 13 correctly, v1 8 and v2 12).
 
 | Agent tool | Purpose |
 | --- | --- |

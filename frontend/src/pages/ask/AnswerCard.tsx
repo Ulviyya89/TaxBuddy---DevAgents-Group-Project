@@ -33,6 +33,8 @@ const FIGURE_LABELS: Record<string, string> = {
   potential_monthly_savings: "Could save / month",
   average_monthly_surplus: "Left over / month (average)",
   total_monthly_cost: "Total / month",
+  subscriptions_monthly_cost: "Subscriptions / month",
+  all_regular_payments_monthly_cost: "All regular payments / month",
 };
 
 function Step({ icon, title, tag, children }: { icon: ReactNode; title: string; tag: string; children: ReactNode }) {

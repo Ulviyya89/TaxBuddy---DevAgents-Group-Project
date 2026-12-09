@@ -120,7 +120,7 @@ export function Onboarding() {
             <InlineError message={error} />
             <div className="mt-8 flex flex-col gap-2.5 sm:flex-row">
               <Button size="lg" className="flex-1" loading={busy === "demo"} icon={<Sparkles className="size-4" />} onClick={useDemo}>
-                Explore demo data
+                Explore with demo data
               </Button>
               <Button size="lg" variant="secondary" className="flex-1" disabled={busy !== null} onClick={() => setStep("setup")}>
                 Set up my account
