@@ -25,8 +25,18 @@ BASE = Path(__file__).resolve().parent / "processed"
 SPLITS = ["train", "val", "test_seen", "test_unseen"]
 REQUIRED = ["transaction_id", "date", "description", "amount", "category"]
 CATEGORIES = {
-    "Groceries", "Dining", "Transport", "Housing", "Utilities & Phone", "Shopping",
-    "Subscriptions", "Health", "Education", "Income", "Transfers", "Bank Fees",
+    "Groceries",
+    "Dining",
+    "Transport",
+    "Housing",
+    "Utilities & Phone",
+    "Shopping",
+    "Subscriptions",
+    "Health",
+    "Education",
+    "Income",
+    "Transfers",
+    "Bank Fees",
 }
 POSITIVE = {"Income"}
 EITHER_SIGN = {"Transfers"}
@@ -69,8 +79,10 @@ def run_checks(data):
             failures.append(f"{name}: {dups} duplicate transactions")
 
         share = df["category"].value_counts(normalize=True)
-        notes.append(f"{name}: {len(df)} rows | smallest class {share.idxmin()} "
-                     f"{share.min():.1%} | largest {share.idxmax()} {share.max():.1%}")
+        notes.append(
+            f"{name}: {len(df)} rows | smallest class {share.idxmin()} "
+            f"{share.min():.1%} | largest {share.idxmax()} {share.max():.1%}"
+        )
 
     # Leakage between train and the unseen-merchant test
     if "merchant" in data["train"].columns:
@@ -83,7 +95,9 @@ def run_checks(data):
     train_desc = set(data["train"]["description"].str.lower())
     for name in ["val", "test_seen", "test_unseen"]:
         same = data[name]["description"].str.lower().isin(train_desc).mean()
-        notes.append(f"text overlap {name} vs train: {same:.1%} of descriptions appear word-for-word in train")
+        notes.append(
+            f"text overlap {name} vs train: {same:.1%} of descriptions appear word-for-word in train"
+        )
 
     return failures, notes
 

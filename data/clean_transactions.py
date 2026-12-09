@@ -42,8 +42,9 @@ def clean(df):
 
     # Amounts: remove $ and commas, convert to float
     report["amounts_with_symbol"] = int(df["amount"].astype("string").str.contains(r"\$", na=False).sum())
-    df["amount"] = pd.to_numeric(df["amount"].astype("string").str.replace(r"[$,]", "", regex=True),
-                                 errors="coerce")
+    df["amount"] = pd.to_numeric(
+        df["amount"].astype("string").str.replace(r"[$,]", "", regex=True), errors="coerce"
+    )
 
     df["category"] = df["category"].astype("string").str.strip().replace("", pd.NA)
 

@@ -33,58 +33,180 @@ from datetime import date, timedelta
 from pathlib import Path
 
 SEED = 42
-N_ROWS = 6000                 # total transactions to generate
-HOLDOUT_SHARE = 0.30          # share of merchants per category kept out of training
-LABEL_NOISE = 0.03            # 3% of labels are "human mistakes"
-TYPO_RATE = 0.15              # 15% of descriptions get a typo
-RAW_ISSUE_RATE = 0.02         # 2% rows get a data-quality issue to clean later
+N_ROWS = 6000  # total transactions to generate
+HOLDOUT_SHARE = 0.30  # share of merchants per category kept out of training
+LABEL_NOISE = 0.03  # 3% of labels are "human mistakes"
+TYPO_RATE = 0.15  # 15% of descriptions get a typo
+RAW_ISSUE_RATE = 0.02  # 2% rows get a data-quality issue to clean later
 
 OUT_DIR = Path(__file__).resolve().parent / "raw"
 
 CATEGORIES = [
-    "Groceries", "Dining", "Transport", "Housing", "Utilities & Phone",
-    "Shopping", "Subscriptions", "Health", "Education", "Income",
-    "Transfers", "Bank Fees",
+    "Groceries",
+    "Dining",
+    "Transport",
+    "Housing",
+    "Utilities & Phone",
+    "Shopping",
+    "Subscriptions",
+    "Health",
+    "Education",
+    "Income",
+    "Transfers",
+    "Bank Fees",
 ]
 
 # Merchant pools: category -> list of merchant names (as they appear on a statement).
 MERCHANTS = {
-    "Groceries": ["LOBLAWS", "METRO", "FRESHCO", "NO FRILLS", "FOOD BASICS", "FARM BOY",
-                  "SOBEYS", "T&T SUPERMARKET", "GIANT TIGER", "ADONIS", "IGA",
-                  "AFRO CARIBBEAN MKT", "VALU-MART", "INDEPENDENT GROCER"],
-    "Dining": ["TIM HORTONS", "MCDONALDS", "A&W", "SUBWAY", "STARBUCKS", "PIZZA PIZZA",
-               "SHAWARMA PALACE", "OSMOWS", "MARY BROWNS", "HARVEYS", "BURGER KING",
-               "THAI EXPRESS", "SUSHI SHOP", "SECOND CUP", "POPEYES"],
-    "Transport": ["OC TRANSPO", "PRESTO", "PETRO-CANADA", "ESSO", "SHELL", "VIA RAIL",
-                  "GREYHOUND", "ULTRAMAR", "PIONEER", "CITY OF OTTAWA PARKING",
-                  "IMPARK", "ENTERPRISE RENT"],
-    "Housing": ["MINTO PROPERTIES", "CLV GROUP", "TALOS PROPERTY MGMT", "HAZELVIEW",
-                "TIMBERCREEK RENT", "SKYLINE LIVING", "PARKVIEW RENTALS",
-                "OTTAWA COMMUNITY HOUSING"],
-    "Utilities & Phone": ["HYDRO OTTAWA", "ENBRIDGE GAS", "ROGERS", "BELL CANADA",
-                          "FIDO", "KOODO", "FREEDOM MOBILE", "VIRGIN PLUS",
-                          "PUBLIC MOBILE", "TEKSAVVY", "CHATR"],
-    "Shopping": ["WINNERS", "HOMESENSE", "CANADIAN TIRE", "DOLLARAMA", "BEST BUY",
-                 "IKEA", "SPORT CHEK", "THE BAY", "H&M", "OLD NAVY", "STAPLES",
-                 "MARSHALLS", "UNIQLO", "SEPHORA"],
-    "Subscriptions": ["NETFLIX", "SPOTIFY", "DISNEY PLUS", "CRAVE",
-                      "GOOGLE STORAGE", "YOUTUBE PREMIUM", "MICROSOFT 365",
-                      "GOODLIFE FITNESS", "PLANET FITNESS", "AUDIBLE"],
-    "Health": ["REXALL", "JEAN COUTU", "LONDON DRUGS",
-               "APPLETREE MEDICAL", "OTTAWA DENTAL CLINIC", "PHARMASAVE",
-               "GUARDIAN PHARMACY", "SPECSAVERS", "LIFELABS"],
-    "Education": ["LAMBTON COLLEGE", "ALGONQUIN COLLEGE", "CARLETON UNIVERSITY",
-                  "UOTTAWA", "COURSERA", "UDEMY", "CHAPTERS INDIGO",
-                  "PEARSON EDUCATION", "DUOLINGO"],
-    "Income": ["PAYROLL DEP A&W", "PAYROLL DEP LOBLAW COS", "DIRECT DEP CANADA",
-               "CRA GST/HST CREDIT", "CRA ONTARIO TRILLIUM", "PAYROLL DEP WALMART",
-               "PAYROLL DEP AMAZON CA", "DIRECT DEP SHOPIFY"],
-    "Transfers": ["INTERAC E-TRANSFER TO", "INTERAC E-TRANSFER FROM", "TFR TO SAVINGS",
-                  "TFR FROM CHEQUING", "WISE TRANSFER", "REMITLY", "WESTERN UNION",
-                  "PAYPAL TRANSFER"],
-    "Bank Fees": ["MONTHLY ACCOUNT FEE", "NSF FEE", "OVERDRAFT INTEREST",
-                  "INTERAC FEE", "ATM FEE NON-NETWORK", "FOREIGN TXN FEE",
-                  "ANNUAL CARD FEE"],
+    "Groceries": [
+        "LOBLAWS",
+        "METRO",
+        "FRESHCO",
+        "NO FRILLS",
+        "FOOD BASICS",
+        "FARM BOY",
+        "SOBEYS",
+        "T&T SUPERMARKET",
+        "GIANT TIGER",
+        "ADONIS",
+        "IGA",
+        "AFRO CARIBBEAN MKT",
+        "VALU-MART",
+        "INDEPENDENT GROCER",
+    ],
+    "Dining": [
+        "TIM HORTONS",
+        "MCDONALDS",
+        "A&W",
+        "SUBWAY",
+        "STARBUCKS",
+        "PIZZA PIZZA",
+        "SHAWARMA PALACE",
+        "OSMOWS",
+        "MARY BROWNS",
+        "HARVEYS",
+        "BURGER KING",
+        "THAI EXPRESS",
+        "SUSHI SHOP",
+        "SECOND CUP",
+        "POPEYES",
+    ],
+    "Transport": [
+        "OC TRANSPO",
+        "PRESTO",
+        "PETRO-CANADA",
+        "ESSO",
+        "SHELL",
+        "VIA RAIL",
+        "GREYHOUND",
+        "ULTRAMAR",
+        "PIONEER",
+        "CITY OF OTTAWA PARKING",
+        "IMPARK",
+        "ENTERPRISE RENT",
+    ],
+    "Housing": [
+        "MINTO PROPERTIES",
+        "CLV GROUP",
+        "TALOS PROPERTY MGMT",
+        "HAZELVIEW",
+        "TIMBERCREEK RENT",
+        "SKYLINE LIVING",
+        "PARKVIEW RENTALS",
+        "OTTAWA COMMUNITY HOUSING",
+    ],
+    "Utilities & Phone": [
+        "HYDRO OTTAWA",
+        "ENBRIDGE GAS",
+        "ROGERS",
+        "BELL CANADA",
+        "FIDO",
+        "KOODO",
+        "FREEDOM MOBILE",
+        "VIRGIN PLUS",
+        "PUBLIC MOBILE",
+        "TEKSAVVY",
+        "CHATR",
+    ],
+    "Shopping": [
+        "WINNERS",
+        "HOMESENSE",
+        "CANADIAN TIRE",
+        "DOLLARAMA",
+        "BEST BUY",
+        "IKEA",
+        "SPORT CHEK",
+        "THE BAY",
+        "H&M",
+        "OLD NAVY",
+        "STAPLES",
+        "MARSHALLS",
+        "UNIQLO",
+        "SEPHORA",
+    ],
+    "Subscriptions": [
+        "NETFLIX",
+        "SPOTIFY",
+        "DISNEY PLUS",
+        "CRAVE",
+        "GOOGLE STORAGE",
+        "YOUTUBE PREMIUM",
+        "MICROSOFT 365",
+        "GOODLIFE FITNESS",
+        "PLANET FITNESS",
+        "AUDIBLE",
+    ],
+    "Health": [
+        "REXALL",
+        "JEAN COUTU",
+        "LONDON DRUGS",
+        "APPLETREE MEDICAL",
+        "OTTAWA DENTAL CLINIC",
+        "PHARMASAVE",
+        "GUARDIAN PHARMACY",
+        "SPECSAVERS",
+        "LIFELABS",
+    ],
+    "Education": [
+        "LAMBTON COLLEGE",
+        "ALGONQUIN COLLEGE",
+        "CARLETON UNIVERSITY",
+        "UOTTAWA",
+        "COURSERA",
+        "UDEMY",
+        "CHAPTERS INDIGO",
+        "PEARSON EDUCATION",
+        "DUOLINGO",
+    ],
+    "Income": [
+        "PAYROLL DEP A&W",
+        "PAYROLL DEP LOBLAW COS",
+        "DIRECT DEP CANADA",
+        "CRA GST/HST CREDIT",
+        "CRA ONTARIO TRILLIUM",
+        "PAYROLL DEP WALMART",
+        "PAYROLL DEP AMAZON CA",
+        "DIRECT DEP SHOPIFY",
+    ],
+    "Transfers": [
+        "INTERAC E-TRANSFER TO",
+        "INTERAC E-TRANSFER FROM",
+        "TFR TO SAVINGS",
+        "TFR FROM CHEQUING",
+        "WISE TRANSFER",
+        "REMITLY",
+        "WESTERN UNION",
+        "PAYPAL TRANSFER",
+    ],
+    "Bank Fees": [
+        "MONTHLY ACCOUNT FEE",
+        "NSF FEE",
+        "OVERDRAFT INTEREST",
+        "INTERAC FEE",
+        "ATM FEE NON-NETWORK",
+        "FOREIGN TXN FEE",
+        "ANNUAL CARD FEE",
+    ],
 }
 
 # Ambiguous merchants: the same name can belong to several categories.
@@ -92,30 +214,57 @@ MERCHANTS = {
 # A perfect model can NOT get these all right from the description alone,
 # which is exactly why the score should stay below 0.95.
 AMBIGUOUS = {
-    "WALMART":            {"Groceries": 0.55, "Shopping": 0.45},
-    "COSTCO":             {"Groceries": 0.50, "Shopping": 0.30, "Transport": 0.20},
-    "AMAZON":             {"Shopping": 0.75, "Subscriptions": 0.25},
-    "UBER":               {"Transport": 0.60, "Dining": 0.40},
+    "WALMART": {"Groceries": 0.55, "Shopping": 0.45},
+    "COSTCO": {"Groceries": 0.50, "Shopping": 0.30, "Transport": 0.20},
+    "AMAZON": {"Shopping": 0.75, "Subscriptions": 0.25},
+    "UBER": {"Transport": 0.60, "Dining": 0.40},
     "SHOPPERS DRUG MART": {"Health": 0.60, "Shopping": 0.25, "Groceries": 0.15},
-    "PAYPAL":             {"Shopping": 0.50, "Subscriptions": 0.30, "Transfers": 0.20},
+    "PAYPAL": {"Shopping": 0.50, "Subscriptions": 0.30, "Transfers": 0.20},
     "INTERAC E-TRANSFER": {"Transfers": 0.70, "Housing": 0.30},
-    "CIRCLE K":           {"Transport": 0.65, "Groceries": 0.20, "Dining": 0.15},
-    "APPLE.COM/BILL":     {"Subscriptions": 0.80, "Education": 0.20},
+    "CIRCLE K": {"Transport": 0.65, "Groceries": 0.20, "Dining": 0.15},
+    "APPLE.COM/BILL": {"Subscriptions": 0.80, "Education": 0.20},
 }
 
 # Typical amount ranges (CAD). Negative = money out, positive = money in.
 AMOUNTS = {
-    "Groceries": (-180, -8), "Dining": (-60, -3), "Transport": (-90, -3),
-    "Housing": (-1800, -650), "Utilities & Phone": (-160, -25),
-    "Shopping": (-350, -5), "Subscriptions": (-70, -3), "Health": (-250, -6),
-    "Education": (-2500, -10), "Income": (300, 2600), "Transfers": (-800, 800),
+    "Groceries": (-180, -8),
+    "Dining": (-60, -3),
+    "Transport": (-90, -3),
+    "Housing": (-1800, -650),
+    "Utilities & Phone": (-160, -25),
+    "Shopping": (-350, -5),
+    "Subscriptions": (-70, -3),
+    "Health": (-250, -6),
+    "Education": (-2500, -10),
+    "Income": (300, 2600),
+    "Transfers": (-800, 800),
     "Bank Fees": (-50, -1),
 }
 
-PREFIXES = ["", "", "", "POS PURCHASE ", "VISA DEBIT ", "DEBIT CARD ", "SQ *",
-            "TST* ", "PURCHASE ", "CONTACTLESS ", "PRE-AUTH "]
-CITIES = ["", "", " OTTAWA ON", " OTTAWA", " GATINEAU QC", " NEPEAN ON",
-          " KANATA ON", " TORONTO ON", " ORLEANS ON"]
+PREFIXES = [
+    "",
+    "",
+    "",
+    "POS PURCHASE ",
+    "VISA DEBIT ",
+    "DEBIT CARD ",
+    "SQ *",
+    "TST* ",
+    "PURCHASE ",
+    "CONTACTLESS ",
+    "PRE-AUTH ",
+]
+CITIES = [
+    "",
+    "",
+    " OTTAWA ON",
+    " OTTAWA",
+    " GATINEAU QC",
+    " NEPEAN ON",
+    " KANATA ON",
+    " TORONTO ON",
+    " ORLEANS ON",
+]
 
 
 def add_typo(text, rng):
@@ -126,9 +275,9 @@ def add_typo(text, rng):
     i = rng.choice(letters[1:-1])
     kind = rng.choice(["swap", "drop", "double"])
     if kind == "swap" and i + 1 < len(text):
-        return text[:i] + text[i + 1] + text[i] + text[i + 2:]
+        return text[:i] + text[i + 1] + text[i] + text[i + 2 :]
     if kind == "drop":
-        return text[:i] + text[i + 1:]
+        return text[:i] + text[i + 1 :]
     return text[:i] + text[i] + text[i:]
 
 
@@ -149,7 +298,7 @@ def noisy_description(merchant, rng):
     if rng.random() < 0.10:
         desc = desc.replace(" ", "  ", 1)
     if rng.random() < 0.15:
-        desc = desc[:rng.randint(14, 30)]
+        desc = desc[: rng.randint(14, 30)]
     return desc.strip()
 
 
@@ -173,7 +322,7 @@ def pick_label(merchant_cat, rng):
 
 def random_date(rng):
     start = date(2026, 1, 1)
-    return start + timedelta(days=rng.randint(0, 333))   # Jan 1 - Nov 30, 2026
+    return start + timedelta(days=rng.randint(0, 333))  # Jan 1 - Nov 30, 2026
 
 
 def make_row(rng, merchant, cat, pool):
@@ -187,9 +336,9 @@ def make_row(rng, merchant, cat, pool):
         "description": noisy_description(merchant, rng),
         "amount": f"{amount:.2f}",
         "category": label,
-        "merchant": merchant,            # clean merchant name (for grouping/leakage checks, NOT a model feature)
-        "merchant_pool": pool,           # seen | unseen | ambiguous
-        "label_noise": int(noisy),       # 1 if this label is a deliberate mistake
+        "merchant": merchant,  # clean merchant name (for grouping/leakage checks, NOT a model feature)
+        "merchant_pool": pool,  # seen | unseen | ambiguous
+        "label_noise": int(noisy),  # 1 if this label is a deliberate mistake
     }
 
 
@@ -219,9 +368,9 @@ def main():
     seen, unseen = split_merchants(rng)
 
     rows = []
-    for i in range(N_ROWS):
+    for _ in range(N_ROWS):
         r = rng.random()
-        if r < 0.12:                                   # 12% ambiguous merchants
+        if r < 0.12:  # 12% ambiguous merchants
             merchant = rng.choice(list(AMBIGUOUS))
             dist = AMBIGUOUS[merchant]
             cat = rng.choices(list(dist), weights=list(dist.values()))[0]
@@ -241,8 +390,16 @@ def main():
         row["transaction_id"] = f"T{i:05d}"
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    fields = ["transaction_id", "date", "description", "amount", "category",
-              "merchant", "merchant_pool", "label_noise"]
+    fields = [
+        "transaction_id",
+        "date",
+        "description",
+        "amount",
+        "category",
+        "merchant",
+        "merchant_pool",
+        "label_noise",
+    ]
     out = OUT_DIR / "transactions_raw.csv"
     with out.open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fields)

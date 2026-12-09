@@ -12,9 +12,9 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "data"))
 
-import check_data_quality as dq          # noqa: E402
-import clean_transactions as ct          # noqa: E402
-import generate_transactions as gen      # noqa: E402
+import check_data_quality as dq  # noqa: E402
+import clean_transactions as ct  # noqa: E402
+import generate_transactions as gen  # noqa: E402
 
 PROCESSED = ROOT / "data" / "processed"
 
@@ -38,12 +38,19 @@ def test_holdout_merchants_never_overlap_training_pool():
 
 
 def test_cleaning_fixes_dates_symbols_and_duplicates():
-    raw = pd.DataFrame({
-        "date": ["03/11/2026", "2026-11-10", "2026-11-10", "2026-11-11"],
-        "description": ["  Demo Fresh Market ", "Demo Corner Grocery", "Demo Corner Grocery", "Demo Bus Fare"],
-        "amount": ["$-32.40", "-17.60", "-17.60", ""],
-        "category": ["Groceries", "Groceries", "Groceries", "Transport"],
-    })
+    raw = pd.DataFrame(
+        {
+            "date": ["03/11/2026", "2026-11-10", "2026-11-10", "2026-11-11"],
+            "description": [
+                "  Demo Fresh Market ",
+                "Demo Corner Grocery",
+                "Demo Corner Grocery",
+                "Demo Bus Fare",
+            ],
+            "amount": ["$-32.40", "-17.60", "-17.60", ""],
+            "category": ["Groceries", "Groceries", "Groceries", "Transport"],
+        }
+    )
     clean, report = ct.clean(raw)
     assert list(clean["date"]) == ["2026-11-03", "2026-11-10"]
     assert clean["amount"].sum() == pytest.approx(-50.00)

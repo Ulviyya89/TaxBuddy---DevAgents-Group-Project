@@ -43,11 +43,14 @@ def main():
         acc = accuracy_score(df["category"], pred)
         results[split] = {"rows": len(df), "macro_f1": round(macro_f1, 4), "accuracy": round(acc, 4)}
         if split != "train" and max(macro_f1, acc) > LEAKAGE_THRESHOLD:
-            warnings.append(f"{split}: score above {LEAKAGE_THRESHOLD} - possible leakage, data may be too easy")
+            warnings.append(
+                f"{split}: score above {LEAKAGE_THRESHOLD} - possible leakage, data may be too easy"
+            )
         if split == "test_unseen":
             (REPORTS).mkdir(parents=True, exist_ok=True)
             (REPORTS / "unseen_classification_report.txt").write_text(
-                classification_report(df["category"], pred, zero_division=0))
+                classification_report(df["category"], pred, zero_division=0)
+            )
 
     results["warnings"] = warnings
     (REPORTS / "leakage_check.json").write_text(json.dumps(results, indent=2))
@@ -56,7 +59,11 @@ def main():
     for split in ["train", "val", "test_seen", "test_unseen"]:
         r = results[split]
         print(f"{split:12s} {r['rows']:6d} {r['macro_f1']:9.3f} {r['accuracy']:9.3f}")
-    print("\nLEAKAGE WARNINGS:" if warnings else "\nNo leakage warning: every evaluation score is at or below 0.95.")
+    print(
+        "\nLEAKAGE WARNINGS:"
+        if warnings
+        else "\nNo leakage warning: every evaluation score is at or below 0.95."
+    )
     for w in warnings:
         print("  !", w)
 
