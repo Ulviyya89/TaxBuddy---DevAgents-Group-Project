@@ -1,6 +1,6 @@
-# Evaluation and explainability notes
+# Evaluation, explainability and known limits
 
-The full write-up behind the README's Evaluation and Explainability sections: how each score was measured, how the category model got to its current form, why it trains on two datasets, the agent's worst failures and where the explanations can mislead. The README keeps the summary.
+The full write-up behind the README's Evaluation and Explainability sections: how each score was measured, how the category model got to its current form, why it trains on two datasets, the agent's worst failures, where the explanations can mislead, and every known limit. The README keeps the summary.
 
 ## Evaluation
 
@@ -75,3 +75,17 @@ The fixes were found on this same question set, so 20/20 overstates accuracy on 
   - A cited passage supports the answer as a whole, not each sentence of it.
   - The similarity score shows how close a passage is to the question, not how correct the answer is.
   - The number check confirms that every amount the model states was computed in Python. It can't confirm what the model says an amount is made of. Asked "How much could I save each month?", the model correctly said CAD 85.09, but credited part of it to "moving your monthly surplus". In fact the 85.09 comes from Dining and Shopping cuts plus three subscriptions. The `data` field shows the true breakdown. A second version of `finance_answer` should make the model list the parts.
+
+## All known limits
+
+- TaxBuddy is educational. It does not file taxes or give professional advice, and its tax scope is federal and Ontario guidance only.
+- **Risk:** the LLM could state a tax rule that no official source supports. **Mitigation:** answers are built only from retrieved passages and show their sources. A question whose best passage scores below the calibrated threshold gets a "no match" reply without calling the LLM, and the model can also decline (QA-15).
+- **Small local model:** `qwen2.5:3b` sometimes misreads a passage, and the citation check can't catch that. A larger or hosted model through `.env` would reduce this.
+- **Close calls on the threshold:** "Maple Moon County" scores 0.484 against a threshold of 0.489, so rephrased out-of-scope questions can pass the threshold. When that happens, the answer prompt's no-match rule is the second line of defence.
+- **Factual slips despite a correct citation:** asked about the T2202, the model once said the CRA issues it. The cited page says the school does. The source link lets the user check, but the citation check can't catch a misreading.
+- **Audience of a source:** the official T2202 page is written for schools, not students. The Tax Learning Centre's tuition topic asks about line 32300, whose page is written for students.
+- **Savings wording:** the model sometimes credits savings to "moving your surplus". The figures under "How I got this" show the real breakdown. A `finance_answer.v2` prompt that lists the parts is the next step.
+- **Unseen merchants:** on stores it has never seen, macro F1 is 0.657 on the app's data and 0.649 on Emmanuel's (keyword rules 0.530 and 0.454). About two in three of Emmanuel's new-store rows go to review. Corrections are stored in `category_corrections` but not yet used for retraining.
+- **Receipt photos leave the computer.** With Muse Ember they are sent to Meta's API. Real receipts can show card digits or names, so use synthetic receipts. The prompt tells the model to leave those out, and only the date, store and total come back.
+- **Accounts are simple.** Sign-in uses an email and password ([ADR-0005](adr/0005-user-accounts-with-server-side-sessions.md)). There is no email check or password reset, and the limit on failed sign-ins resets when the API restarts.
+- **Easier for everyone, part 2:** text meets WCAG AA contrast, terms are explained in plain words and the review queue asks a yes/no question. Still to do: Undo for category changes, a larger-text setting, a short first-visit tour, and a usability test with people outside the team.
