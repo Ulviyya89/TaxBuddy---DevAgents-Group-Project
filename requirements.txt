@@ -1,0 +1,2 @@
+# Python dependencies live in backend/requirements.txt (./scripts/setup installs them).
+-r backend/requirements.txt

@@ -36,6 +36,12 @@
   --series-3: #8EAD94;
   --series-4: #D5AB62;
   --series-5: #9B8BAE;
+  /* Label ink on each series fill, at least 4.5:1 */
+  --on-series-1: #FFFFFF;
+  --on-series-2: #FFFFFF;
+  --on-series-3: #0B0B0B;
+  --on-series-4: #0B0B0B;
+  --on-series-5: #0B0B0B;
   --grid: #EEE7DF;
   --axis: #B5A598;
   --shadow: 0 2px 4px rgba(57,43,36,.025), 0 6px 24px rgba(57,43,36,.045);
@@ -54,7 +60,7 @@
   --ink-3: #BAA99C;
   --hairline: rgba(214,191,169,.12);
   --hairline-strong: rgba(214,191,169,.24);
-  --accent: #9B7055;
+  --accent: #946B51; /* white text on it 4.69:1, and 3.2:1 against the surface as a focus ring */
   --accent-ink: #E0BDA3;
   --accent-soft: #49372C;
   --good: #8EAD94;
@@ -72,6 +78,11 @@
   --series-3: #8EAD94;
   --series-4: #E6C486;
   --series-5: #B5A2C9;
+  --on-series-1: #0B0B0B;
+  --on-series-2: #0B0B0B;
+  --on-series-3: #0B0B0B;
+  --on-series-4: #0B0B0B;
+  --on-series-5: #0B0B0B;
   --grid: #40352E;
   --axis: #887568;
   --shadow: 0 2px 12px rgba(0,0,0,.15);
@@ -320,19 +331,6 @@ details > summary:hover {
 
 fieldset button[aria-pressed="true"] {
   box-shadow: inset 0 0 0 1px var(--accent);
-}
-
-.dashboard-metrics > .metric-surplus {
-  background: var(--good-soft);
-}
-
-.dashboard-metrics > .metric-deficit {
-  background: var(--critical-soft);
-}
-
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--hairline-strong) transparent;
 }
 
 @media (max-width: 640px) {

@@ -38,7 +38,7 @@ def test_follow_up_is_rewritten_from_history_before_routing(make_agent):
         {"answer": "You spent CAD 50.00 on Groceries in November 2026."},
     )
     response = agent.ask("And groceries?", HISTORY)
-    assert llm.calls[0][0] == load_prompt("question_rewrite.v1")
+    assert llm.calls[0][0] == load_prompt("question_rewrite.v3")
     assert "transport in November 2026" in llm.calls[0][1]  # history reached the rewrite step
     assert standalone in llm.calls[1][1]  # the router saw the standalone question
     assert response.data["spending"] == "50.00"
@@ -59,6 +59,44 @@ def test_no_history_means_no_rewrite_call(make_agent):
     agent, llm = make_agent(GROCERY_ROUTE, {"answer": "You spent CAD 50.00 on Groceries in November 2026."})
     agent.ask("How much did I spend on groceries in November 2026?", [])
     assert len(llm.calls) == 2
+
+
+def test_one_category_question_has_no_income_or_surplus_to_misquote(make_agent):
+    # "You had a surplus of CAD -50.00" is meaningless for one category, so the tool leaves both out.
+    agent, _ = make_agent(GROCERY_ROUTE, {"answer": "You spent CAD 50.00 on Groceries in November 2026."})
+    data = agent.ask("How much did I spend on groceries in November 2026?").data
+    assert data["spending"] == "50.00"
+    assert "surplus" not in data and "income" not in data
+
+
+def test_income_category_question_keeps_income(make_agent):
+    route = {**GROCERY_ROUTE, "arguments": {**GROCERY_ROUTE["arguments"], "category": "Income"}}
+    agent, _ = make_agent(route, {"answer": "You earned nothing in November 2026."})
+    data = agent.ask("How much income did I get in November 2026?").data
+    assert "income" in data and "surplus" not in data
+
+
+def test_recurring_data_separates_subscriptions_from_rent_and_bills(retriever):
+    from datetime import date
+
+    from app.agent.tools import build_tools
+    from app.finance import InMemoryTransactionSource, Transaction
+
+    rows = []
+    for month in (9, 10, 11):
+        rows.append(
+            Transaction(f"n{month}", date(2026, month, 12), "NETFLIX.COM", Decimal("-16.49"), "Subscriptions")
+        )
+        rows.append(
+            Transaction(
+                f"r{month}", date(2026, month, 1), "Demo Property Mgmt", Decimal("-950.00"), "Housing"
+            )
+        )
+    tools = build_tools(InMemoryTransactionSource(rows), retriever)
+    tool = tools["recurring_payments"]
+    data = tool.run(tool.args_model(), "What subscriptions do I pay for?").data
+    assert data["subscriptions_monthly_cost"] == "16.49"
+    assert data["all_regular_payments_monthly_cost"] == "966.49"
 
 
 def test_answer_with_a_number_not_in_the_data_falls_back_to_the_computed_summary(make_agent):

@@ -27,13 +27,13 @@ and uses it on every CSV import.
                                    ├─ Ask Buddy: LLM picks a tool → Python tool computes → LLM explains → Python guard
                                    ├─ Tax Centre: LLM picks tax search → retriever (pgvector) → LLM answers from passages → citations
                                    └─ scheduled job (asyncio, hourly) → budget / subscription / GIC alerts
-[ml/: synthetic data → TF-IDF → baseline vs NB/LogReg/SVM → threshold → MLflow] → ml/artifacts/ → backend
+[ml/: app + Emmanuel's synthetic data → TF-IDF → baseline vs NB/LogReg/SVM → threshold → MLflow] → ml/artifacts/ → backend
 ```
 
 **LLM steps:** the router choosing a tool (`prompts/router.v*.md`) and the final
 explanation (`finance_answer.v1.md`, `tax_answer.v2.md`), plus reading a receipt photo
 (`receipt_extract.v1.md`, only with `VISION_MODEL`) and rewriting a follow-up question
-from the chat history (`question_rewrite.v1.md`, only when history is sent). Everything else, every
+from the chat history (`question_rewrite.v3.md`, only when history is sent). Everything else, every
 figure included, is deterministic Python. **User approval point:** a category the model
 wasn't confident about is only a suggestion until the user confirms or corrects it in
 the review queue. A scanned receipt is only a draft until the user checks it and saves it.
@@ -44,7 +44,7 @@ the review queue. A scanned receipt is only a draft until the user checks it and
 | --- | --- |
 | `frontend/` | React 19 + Vite + Tailwind v4 + TypeScript app. Vitest tests beside the code |
 | `backend/app/` | FastAPI app, database, CSV import, alerts job, finance engine, agent, RAG, ML inference |
-| `ml/` | `generate_data.py` (synthetic labelled data), `train.py` (model comparison, threshold, MLflow), `artifacts/` (model + model card), `reports/` |
+| `ml/` | `generate_data.py` (synthetic labelled data), `train.py` (trains on that plus Emmanuel's `data/processed/`: model comparison, threshold, MLflow), `compare_datasets.py`, `artifacts/` (model + model card), `reports/` |
 | `prompts/` | Every LLM prompt as a versioned file |
 | `tests/` | pytest suite (`pytest.ini` puts `backend/` on the path) |
 | `data/` | `tax_sources.json` + `tax_docs/` (official pages), `demo/` (synthetic demo profile and a December CSV to import) |

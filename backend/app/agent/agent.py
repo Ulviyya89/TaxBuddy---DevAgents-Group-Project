@@ -103,7 +103,7 @@ class Agent:
         router_prompt: str = "router.v3",
         finance_prompt: str = "finance_answer.v1",
         tax_prompt: str = "tax_answer.v2",
-        rewrite_prompt: str = "question_rewrite.v1",
+        rewrite_prompt: str = "question_rewrite.v3",
         today: Callable[[], date] = date.today,
     ):
         self.llm, self.tools, self.today = llm, tools, today

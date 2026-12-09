@@ -85,9 +85,16 @@ function PaychequeForm({ onDone }: { onDone: () => void }) {
         <span className="text-[14px] text-ink-2">Net pay (computed)</span>
         <span className={`tabular text-[20px] font-semibold ${net < 0 ? "text-critical-ink" : ""}`}>{cad(net)}</span>
       </div>
+      {net < 0 && (
+        <p id="paycheque-net-hint" className="text-[13px] text-critical-ink">
+          Deductions add up to more than gross pay. Check the amounts to add this paycheque.
+        </p>
+      )}
       <InlineError message={error} />
       <div className="flex justify-end">
-        <Button type="submit" loading={busy} disabled={net < 0}>Add paycheque</Button>
+        <Button type="submit" loading={busy} disabled={net < 0} aria-describedby={net < 0 ? "paycheque-net-hint" : undefined}>
+          Add paycheque
+        </Button>
       </div>
     </form>
   );

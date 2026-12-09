@@ -26,7 +26,7 @@
 | Net worth | Account balances minus credit card amounts owed (owed is entered as a positive number). | `net_worth` (`finance/networth.py`), `GET /accounts/net-worth` |
 | Ask Buddy | The chat feature for questions about the user's own records. | `frontend/src/pages/ask/`. `POST /agent/ask` |
 | Tax Learning Centre | The chat feature for federal and Ontario tax questions, answered from official sources. | `frontend/src/pages/tax/`. Tool `search_tax_guidance`. `GET /tax/sources` |
-| Confidence threshold | The model probability below which a predicted category is only a suggestion and goes to review. Chosen on unseen-merchant predictions (5 folds over train + validation, holding out whole merchants) so auto-filed categories are ≥95% right (currently 0.91). | `threshold` in `ml/artifacts/model_card.json`. `Prediction.needs_review` |
+| Confidence threshold | The model probability below which a predicted category is only a suggestion and goes to review. Chosen on unseen-merchant predictions (5 folds over train + validation, holding out whole merchants) so auto-filed categories are ≥95% right (currently 0.92). | `threshold` in `ml/artifacts/model_card.json`. `Prediction.needs_review` |
 | Prompt version | One file in `prompts/` (e.g. `tax_answer.v2.md`). Each version is evaluated on the agent test set. | `load_prompt("router.v3")` |
 | Tool | A Python function the LLM agent may call (financial query, tax retrieval). | `Tool`, `build_tools` (`backend/app/agent/tools.py`) |
 | Citation | The visible link from a tax answer to the official page (CRA or Ontario government) that supports it. | `SourceRef` in `AgentResponse.sources` |

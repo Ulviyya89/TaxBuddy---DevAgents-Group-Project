@@ -7,6 +7,35 @@ workbench, not an archive.
 
 ## Current task
 
+## Train the category model on both datasets: 2026-12-09
+
+**Goal:** the shipped model trains on the app's data plus Emmanuel's, and every quoted
+number comes from the new report. Done means: `./scripts/train` reproduces the
+experiment (test macro F1 0.980, threshold 0.92), the README explains why we merged,
+`./scripts/lint` and `./scripts/test` pass, and the demo import's review count is checked.
+
+User chose: switch to the combined model after the comparison in the scratchpad
+(current 0.970 / unseen 0.700, combined 0.980 / unseen 0.657, Emmanuel's unseen
+merchants 0.565 → 0.649).
+
+- [x] `ml/train.py`: read `data/processed/` with the category mapping. Train + val get
+  his train + val, the app test split stays the headline. His `test_unseen` and
+  `test_seen` (label-noise rows left out) are extra held-out reports
+- [x] Test for the mapping in `tests/test_ml.py`
+- [x] `./scripts/train`, compare with the experiment
+- [x] Propagate: README (data, evaluation, why we merged, threshold, examples, limits),
+  `ml/AGENTS.md`, `ai/context/domain.md`, `data/DATA_DICTIONARY.md`, `AI_USE.md`, smoke script
+- [x] Lint, tests, restart the API, re-import the December CSV
+
+**Review:** `./scripts/train` gave test macro F1 0.980, threshold 0.92, unseen merchants
+0.657, Emmanuel's unseen merchants 0.649, the same as the scratch experiment.
+`ml/compare_datasets.py` regenerated the comparison and every README number matches
+`ml/reports/evaluation.md` and `ml/reports/dataset_comparison.md`. Lint clean, pytest
+188 passed (1 skipped), Vitest 46 passed. Smoke check against the restarted app: all
+16 checks pass, 3 December rows in review (Shoppers Drug Mart, PayPal Etsy, Kensington
+Bakery). Still for the team: the Rogers and Bell → Phone mapping, and Emmanuel should
+review the mapping as the dataset's owner.
+
 ## User accounts and a login page: 2026-12-08
 
 **Goal:** people sign up and sign in with an email and password, and each person sees

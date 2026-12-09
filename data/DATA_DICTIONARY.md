@@ -79,3 +79,7 @@ TF-IDF character 2–4 grams + Logistic Regression, trained on `train.csv`:
 - No score is above 0.95, so there's no leakage warning.
 - `check_data_quality.py` confirms that no `test_unseen` merchant appears in `train` and that 0% of unseen descriptions match training text.
 - **Finding:** the model scores about 0.90 on stores it has seen but only 0.38 on new stores. It memorises merchant names instead of learning what kind of business a name refers to. It still generalises where the text carries the meaning (Bank Fees 0.92, Income 0.85, Transfers 0.80) and fails on brand names it has never seen (KOODO, SKYLINE LIVING, GIANT TIGER). This is why the app flags uncertain categories so the user can confirm or correct them. The final model should report its `test_unseen` score, not only `val`.
+
+## How the app's category model uses this dataset
+
+Since 2026-12-09 `ml/train.py` trains the app's model on its own generated data plus `train.csv` and `val.csv` from this folder. It maps the labels to the app's 15 categories: `Bank Fees` → `Fees`, `Transfers` → `Transfer`, and `Utilities & Phone` by merchant (mobile carriers, Rogers and Bell → `Phone`. Enbridge Gas, Hydro Ottawa and TekSavvy → `Utilities`). `Utilities & Phone` rows from any other merchant are label errors with no honest mapping and are dropped. `test_seen.csv` and `test_unseen.csv` are scored once as extra held-out checks, with label-error rows left out. Results and the reasons for the switch are in the README's "Why the model trains on both datasets".
