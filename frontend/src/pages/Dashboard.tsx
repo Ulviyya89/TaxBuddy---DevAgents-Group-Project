@@ -1,7 +1,7 @@
 // Overview: net worth, this month's income/spending/surplus, trend, categories, budgets,
 // goals, alerts and upcoming payments. Every figure comes from the backend's calculations.
 
-import { ArrowRight, Bell, CalendarClock, Check, Inbox, MessageCircle, Sparkles } from "lucide-react";
+import { ArrowRight, Bell, CalendarClock, Check, Inbox, MessageCircle, Sparkles, ArrowDownLeft, ArrowUpRight, TrendingDown, TrendingUp, Wallet, PiggyBank, Lock, CreditCard } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 
@@ -114,7 +114,11 @@ export function Dashboard() {
         title={greeting(profile.display_name)}
         subtitle={partial ? `Here's ${monthLabel(d.month)} so far.` : `Here's how ${monthLabel(d.month)} went.`}
         actions={
-          d.months_available.length > 1 && (
+          <>
+          <Link to="/ask" className="inline-flex h-10 items-center gap-2 rounded-xl bg-accent px-4 text-[14px] font-semibold text-white transition hover:brightness-110">
+            <MessageCircle className="size-4" aria-hidden /> Ask Buddy
+          </Link>
+          {d.months_available.length > 1 && (
             <Select compact aria-label="Month" className="w-auto rounded-full" value={d.month} onChange={(e) => setMonth(e.target.value)}>
               {[...d.months_available].reverse().map((m) => (
                 <option key={m} value={m}>
@@ -122,7 +126,8 @@ export function Dashboard() {
                 </option>
               ))}
             </Select>
-          )
+          )}
+          </>
         }
       />
 
@@ -144,41 +149,54 @@ export function Dashboard() {
         </Link>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <p className="text-[13px] font-medium text-ink-2">Net worth</p>
-          <p className="hero-figure mt-1">{cad(d.balances.net_worth)}</p>
-          <p className="mt-1 text-[14px] text-ink-2">What you have in your accounts, minus what you owe.</p>
-          <div className="mt-4 flex flex-wrap gap-2">
+      <div className="grid min-w-0 gap-4 xl:grid-cols-3">
+        <Card className="xl:col-span-2">
+          <div className="relative overflow-hidden rounded-[20px] bg-[#79543D] p-6 text-white">
+          <div aria-hidden className="pointer-events-none absolute -right-12 -top-20 size-64 rounded-full border-[35px] border-white/5" />
+          <div aria-hidden className="pointer-events-none absolute -bottom-24 right-20 size-48 rounded-full bg-white/5" />
+          <p className="relative text-[14px] font-medium text-[#F1E8DC]">Total net worth</p>
+          <p className="hero-figure relative mt-3">{cad(d.balances.net_worth)}</p>
+          <p className="relative mt-3 text-[14px] text-[#F1E8DC]">What you have in your accounts, minus what you owe.</p></div>
+          <div className="flex flex-wrap gap-2 empty:hidden">
             {!d.balances.accounts.length && (
               <Link to="/accounts" className="text-[14px] font-medium text-accent-ink">
                 Add your accounts →
               </Link>
             )}
           </div>
-          <div className="mt-7 grid grid-cols-1 gap-6 border-t border-hairline pt-6 sm:grid-cols-3">
-            <StatTile label="Income" value={cad(d.summary.income)} delta={delta(d.summary.income, d.previous.income, true, partial)} />
-            <StatTile
+          <div className="dashboard-metrics mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="metric-income"><ArrowDownLeft className="mb-3 size-6 text-good-ink" aria-hidden /><StatTile label="Income" value={cad(d.summary.income)} delta={delta(d.summary.income, d.previous.income, true, partial)} /></div>
+            <div className="metric-spending"><ArrowUpRight className="mb-3 size-6 text-critical-ink" aria-hidden /><StatTile
               label="Spending"
               value={cad(d.summary.spending)}
               delta={delta(d.summary.spending, d.previous.spending, false, partial)}
-            />
-            <StatTile
+            /></div>
+            <div className={toNumber(d.summary.surplus) < 0 ? "metric-deficit" : "metric-surplus"}>
+              {toNumber(d.summary.surplus) < 0
+                ? <TrendingDown className="mb-3 size-6 text-critical-ink" aria-hidden />
+                : <TrendingUp className="mb-3 size-6 text-good-ink" aria-hidden />}
+              <StatTile
               label={toNumber(d.summary.surplus) < 0 ? "Deficit" : "Surplus"}
               value={cad(Math.abs(toNumber(d.summary.surplus)))}
               hint={d.summary.transfers_excluded ? `${d.summary.transfers_excluded} transfers between your accounts left out` : undefined}
-            />
+            /></div>
           </div>
-          <p className="mt-4 text-[15px] font-medium">{surplusSentence(d.summary.surplus, partial)}</p>
+          <p className="mt-3 rounded-xl bg-surface-2 px-4 py-3 text-[13px] font-medium">{surplusSentence(d.summary.surplus, partial)}</p>
           {d.balances.accounts.length > 0 && (
-            <ul className="mt-7 grid gap-2 border-t border-hairline pt-6 sm:grid-cols-2">
+            <ul className="mt-4 grid gap-2 sm:grid-cols-2">
               {d.balances.accounts.map((a) => (
                 <li key={a.id}>
                   <Link
                     to={a.kind === "gic" ? "/accounts" : transactionsHref({ account: a.id })}
                     className="flex items-center justify-between gap-3 rounded-[12px] bg-surface-2 px-3.5 py-2.5 transition hover:bg-surface-3"
                   >
-                    <span className="min-w-0">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-ink">
+                      {a.kind === "savings" ? <PiggyBank className="size-5" aria-hidden />
+                        : a.kind === "gic" ? <Lock className="size-5" aria-hidden />
+                        : a.kind === "credit" ? <CreditCard className="size-5" aria-hidden />
+                        : <Wallet className="size-5" aria-hidden />}
+                    </span>
+                    <span className="min-w-0 flex-1">
                       <span className="block truncate text-[14px] font-medium">{a.name}</span>
                       <span className="block text-[13px] text-ink-3">
                         {[a.name.toLowerCase().includes(a.kind) ? null : KIND_LABEL[a.kind], a.maturity_date && `matures ${shortDate(a.maturity_date)}`].filter(Boolean).join(" · ")}
@@ -195,7 +213,7 @@ export function Dashboard() {
         <Card
           title={
             <span className="flex items-center gap-2">
-              Alerts {d.alerts.unread > 0 && <span className="rounded-full bg-critical px-1.5 text-[12px] leading-5 text-white">{d.alerts.unread}</span>}
+              <Bell className="size-5 text-accent-ink" aria-hidden /> Alerts {d.alerts.unread > 0 && <span className="rounded-full bg-critical px-1.5 text-[12px] leading-5 text-white">{d.alerts.unread}</span>}
             </span>
           }
           subtitle="Bills, budgets and upcoming dates"
@@ -243,7 +261,7 @@ export function Dashboard() {
           )}
         </Card>
 
-        <Card className="lg:col-span-2" title="Income and spending" subtitle="Transfers between your own accounts are left out">
+        <Card className="xl:col-span-2" title="Income and spending" subtitle="Transfers between your own accounts are left out">
           {d.trend.length ? (
             <TrendChart data={d.trend} />
           ) : (
@@ -252,7 +270,7 @@ export function Dashboard() {
           )}
         </Card>
 
-        <Card title="Where it went" subtitle={monthLabel(d.month)}>
+        <Card title="Spending breakdown" subtitle={monthLabel(d.month)}>
           {d.summary.spending_by_category.length ? (
             <CategoryBars
               data={d.summary.spending_by_category}
@@ -297,7 +315,7 @@ export function Dashboard() {
           )}
         </Card>
 
-        <Card title="Goals" action={<Link className="text-[14px] font-medium text-accent-ink" to="/savings">All goals</Link>}>
+        <Card title="Savings goals" action={<Link className="text-[14px] font-medium text-accent-ink" to="/savings">All goals</Link>}>
           {d.goals.length ? (
             <ul className="flex flex-col gap-4">
               {d.goals.map((g) => (
@@ -319,7 +337,7 @@ export function Dashboard() {
           )}
         </Card>
 
-        <Card title="Coming up" subtitle="Recurring payments found in your history">
+        <Card title="Upcoming payments" subtitle="Recurring payments found in your history">
           {d.recurring.length ? (
             <ul className="flex flex-col divide-y divide-hairline">
               {d.recurring.map((r) => {

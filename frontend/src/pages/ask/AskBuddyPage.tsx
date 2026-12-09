@@ -53,6 +53,14 @@ export function useConversation(storeKey: string) {
     setBusy(true);
     setTurns((t) => [...t, { question: text, progress: { stage: "routing" } }]);
     try {
+      const history = turns
+        .filter(t => t.response && !t.error)
+        .slice(-4)
+        .map(t => ({
+          question: t.question.slice(0, 1000),
+          answer: (t.response?.answer ?? "").slice(0, 1500),
+        }));
+
       const response = await api.askStream(text, (event) => {
         setTurns((t) =>
           t.map((turn, i) => {
@@ -79,7 +87,7 @@ export function useConversation(storeKey: string) {
             return { ...turn, response: event.response, progress: undefined };
           }),
         );
-      });
+      }, history);
       setTurns((t) => t.map((turn, i) => (i === t.length - 1 ? { ...turn, response, progress: undefined } : turn)));
     } catch (err) {
       const error = err instanceof Error ? err.message : String(err);
@@ -100,7 +108,7 @@ export function Thinking() {
           <span key={i} className="size-2 animate-bounce rounded-full bg-accent" style={{ animationDelay: `${i * 120}ms` }} />
         ))}
       </span>
-      <span className="text-[14px] text-ink-2">Choosing a tool and working it out… a local model can take 5–20 seconds.</span>
+      <span className="text-[14px] text-ink-2">Buddy is working on your answer…</span>
     </div>
   );
 }
@@ -133,7 +141,7 @@ export function Composer({ busy, onAsk, placeholder }: { busy: boolean; onAsk: (
         onKeyDown={(e) => {
           if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) submit(e);
         }}
-        className="max-h-32 min-h-9 flex-1 resize-none overflow-y-auto bg-transparent py-2 text-[15px] leading-snug outline-none placeholder:truncate placeholder:text-ink-3"
+        className="max-h-32 min-h-9 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-2 text-[15px] leading-snug outline-none placeholder:truncate placeholder:text-ink-3"
       />
       <button
         type="submit"
@@ -157,11 +165,11 @@ export default function AskBuddyPage() {
   }, [turns]);
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col">
+    <div className="mx-auto flex min-h-[75dvh] w-full min-w-0 max-w-4xl flex-col">
       <PageHeader
         title="Ask Buddy"
-        subtitle="Questions about your spending, income, subscriptions and savings. Figures are calculated, never guessed."
-        actions={turns.length > 0 && <Button variant="secondary" size="sm" icon={<RotateCcw className="size-3.5" />} onClick={clear}>New conversation</Button>}
+        subtitle="Understand your spending, discover insights and feel more confident about your money."
+        actions={turns.length > 0 && <Button variant="secondary" size="sm" icon={<RotateCcw className="size-3.5" />} disabled={busy} onClick={clear}>New chat</Button>}
       />
       {status.data && !status.data.llm.reachable && (
         <p className="mb-4 rounded-[14px] bg-warning-soft px-4 py-3 text-[14px]">
@@ -175,10 +183,9 @@ export default function AskBuddyPage() {
           <span className="grid size-16 place-items-center rounded-[20px] bg-accent text-white shadow-lift">
             <MessageCircle className="size-8" aria-hidden />
           </span>
-          <h2 className="mt-5 text-[22px] font-semibold tracking-tight">What would you like to know?</h2>
+          <h2 className="mt-5 text-[22px] font-semibold tracking-tight">Let's talk about your money.</h2>
           <p className="mt-1 max-w-md text-[14px] text-ink-2">
-            Buddy picks the right calculation, runs it on your records and explains the result. You'll see which tool
-            it used and why.
+            Ask me about your spending, income, savings or subscriptions. I'm here to help you make sense of your finances.
           </p>
           <ul className="mt-6 grid w-full gap-2 sm:grid-cols-2">
             {SUGGESTIONS.map((s) => (
@@ -208,8 +215,8 @@ export default function AskBuddyPage() {
           ))}
         </div>
       )}
-      <div className={cx("sticky bottom-0 -mx-2 bg-bg/95 px-2 pt-3 pb-4 backdrop-blur", turns.length === 0 ? "mt-2" : "mt-4")}>
-        <Composer busy={busy} onAsk={ask} placeholder="Ask about your money…" />
+      <div className={cx("sticky bottom-0 -mx-2 bg-bg/95 px-2 pt-3 pb-4 backdrop-blur", turns.length === 0 ? "mt-auto" : "mt-auto")}>
+        <Composer busy={busy} onAsk={ask} placeholder="Ask Buddy anything about your finances…" />
         <p className="mt-2 text-center text-[13px] text-ink-3">For tax rules, use the Tax Learning Centre. Buddy can still make mistakes; check the figures it shows.</p>
       </div>
       <div ref={end} className="h-px" />

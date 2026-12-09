@@ -48,7 +48,7 @@ describe("ReceiptSheet", () => {
 
     expect(await screen.findByDisplayValue("Kensington Bakery")).toBeInTheDocument();
     expect(screen.getByDisplayValue("12.75")).toBeInTheDocument();
-    expect(screen.getByText(/Is it Groceries\? The classifier is only 27% sure/)).toBeInTheDocument();
+    expect(screen.getByText(/Suggested: Groceries \(27% sure\)\. Please confirm or correct\./)).toBeInTheDocument();
     const save = screen.getByRole("button", { name: "Save transaction" });
     expect(save).toBeDisabled();
 

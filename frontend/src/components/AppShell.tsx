@@ -46,11 +46,11 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
 
 function Logo() {
   return (
-    <div className="flex items-center gap-2.5 px-3">
-      <img src="/favicon.svg" alt="" className="size-8 rounded-[9px]" />
+    <div className="flex items-center gap-3 px-3">
+      <img src="/favicon.svg" alt="" className="size-11 rounded-[12px]" />
       <div className="leading-tight">
-        <div className="text-[16px] font-semibold tracking-tight">TaxBuddy</div>
-        <div className="text-[12px] text-ink-3">Ontario · synthetic data</div>
+        <div className="text-[19px] font-bold tracking-tight">TaxBuddy</div>
+        <div className="text-[12px] text-ink-3">Your financial companion.</div>
       </div>
     </div>
   );
@@ -65,20 +65,20 @@ function NavLinks({ badges, onNavigate }: { badges: Record<string, number>; onNa
       onClick={onNavigate}
       className={({ isActive }) =>
         cx(
-          "flex h-9 items-center gap-2.5 rounded-[10px] px-3 text-[14px] font-medium transition",
-          isActive ? "bg-accent text-white" : "text-ink hover:bg-surface-3/60",
+          "flex h-11 items-center gap-3 rounded-xl px-3 text-[14px] font-medium transition-colors",
+          isActive ? "bg-surface-3 text-ink font-semibold" : "text-ink hover:bg-surface-3/60",
         )
       }
     >
       {({ isActive }) => (
         <>
-          <span className={isActive ? "text-white" : "text-accent-ink"}>{item.icon}</span>
+          <span className={isActive ? "text-accent-ink" : "text-ink-2"}>{item.icon}</span>
           <span className="flex-1 truncate">{item.label}</span>
           {badges[item.to] ? (
             <span
               className={cx(
                 "min-w-5 rounded-full px-1.5 text-center text-[12px] font-semibold leading-5",
-                isActive ? "bg-white/25 text-white" : "bg-critical text-white",
+                isActive ? "bg-surface text-accent-ink" : "bg-critical-soft text-critical-ink",
               )}
               aria-label={`${badges[item.to]} new`}
             >
@@ -148,7 +148,7 @@ export function AppShell({ badges }: { badges: Record<string, number> }) {
   }, [open, closeDrawer]);
 
   return (
-    <div className="min-h-dvh md:pl-[260px]">
+    <div className="min-h-dvh md:pl-[240px]">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-surface focus:px-4 focus:py-2"
@@ -156,7 +156,7 @@ export function AppShell({ badges }: { badges: Record<string, number> }) {
         Skip to content
       </a>
 
-      <aside className="fixed inset-y-0 left-0 hidden w-[260px] flex-col gap-7 border-r border-hairline bg-material px-3 pt-6 pb-4 backdrop-blur-2xl backdrop-saturate-150 md:flex">
+      <aside className="fixed inset-y-0 left-0 hidden overflow-y-auto w-[240px] flex-col gap-8 border-r border-hairline bg-surface-2 px-3 pt-7 pb-5 backdrop-blur-2xl backdrop-saturate-150 md:flex">
         <Logo />
         <NavLinks badges={badges} />
       </aside>
@@ -197,7 +197,7 @@ export function AppShell({ badges }: { badges: Record<string, number> }) {
         </div>
       )}
 
-      <main id="main" tabIndex={-1} key={location.pathname} className="enter mx-auto max-w-[1180px] px-4 pt-8 pb-20 outline-none sm:px-8 md:pt-12">
+      <main id="main" tabIndex={-1} key={location.pathname} className="enter mx-auto w-full min-w-0 max-w-[1440px] px-4 pt-8 pb-20 outline-none sm:px-8 md:pt-8">
         <Outlet />
       </main>
     </div>

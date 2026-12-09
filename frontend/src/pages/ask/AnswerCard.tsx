@@ -123,7 +123,7 @@ export function SourceCard({ source, index }: { source: SourceRef; index: number
       </span>
       <span className="mt-2 line-clamp-3 text-[13px] text-ink-2">{source.snippet}</span>
       <span className="mt-2 text-[12px] text-ink-3">
-        {parsed ? `${parsed.hostname} · ` : ""}closeness {source.score.toFixed(2)}
+        {parsed ? parsed.hostname : "Reference source"}
       </span>
     </>
   );
@@ -162,14 +162,14 @@ export function ProgressiveAnswerCard({
   const sources = progress.sources ?? [];
   const headline =
     progress.stage === "routing"
-      ? "Choosing the right tool…"
+      ? "Understanding your question…"
       : progress.stage === "calculating"
         ? isTax
           ? "Searching official CRA and Ontario pages…"
           : "Calculating from your records…"
         : isTax
-          ? "Writing an explanation from the official sources below…"
-          : "Writing an explanation from the figures below…";
+          ? "Preparing your tax guidance…"
+          : "Preparing your financial summary…";
 
   return (
     <article role="status" className="enter rounded-[20px] bg-surface p-5 shadow-card" aria-label="Working on answer">
@@ -179,16 +179,25 @@ export function ProgressiveAnswerCard({
       </div>
 
       {sources.length > 0 && (
+        <details className="group group/sources min-w-0 rounded-xl border border-hairline p-3">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium">
+        <span>Official sources</span>
+        <span className="text-ink-3 group-open/sources:hidden">View sources</span>
+        <span className="hidden text-ink-3 group-open/sources:inline">Close</span>
+      </summary>
+      <div className="mt-3 min-w-0">
         <ul className="mt-4 grid gap-2 sm:grid-cols-2" aria-label="Sources">
           {sources.map((s, i) => (
             <SourceCard key={`${s.url}-${s.heading}-${i}`} source={s} index={i + 1} />
           ))}
         </ul>
+      </div>
+    </details>
       )}
 
       {progress.tool && (
-        <div className="mt-4 rounded-[16px] bg-surface-2 p-4">
-          <p className="text-[13px] font-semibold text-ink-2">How I'm getting this</p>
+        <details className="group mt-4 rounded-[16px] bg-surface-2 p-4">
+          <summary className="cursor-pointer text-[13px] font-semibold text-ink-2">View progress details</summary>
           <ol className="mt-3">
             <Step icon={<Route />} title={`Picked: ${tool}`} tag="AI model">
               “{progress.tool.reason}”
@@ -219,7 +228,7 @@ export function ProgressiveAnswerCard({
               </Step>
             )}
           </ol>
-        </div>
+        </details>
       )}
     </article>
   );
@@ -249,6 +258,12 @@ export function AnswerCard({
 
   return (
     <article className="rounded-[20px] bg-surface p-5 shadow-card" aria-label="Answer">
+      <div className="mb-4 flex items-center gap-2.5">
+        <span className="grid size-9 place-items-center rounded-xl bg-accent-soft text-accent-ink">
+          <MessageSquareText className="size-5" aria-hidden />
+        </span>
+        <span className="text-[14px] font-semibold">Buddy</span>
+      </div>
       {r.status !== "answered" && (
         <div className="mb-2">
           {r.status === "no_match" ? (
@@ -258,7 +273,7 @@ export function AnswerCard({
           )}
         </div>
       )}
-      <p className={cx("text-[16px] leading-relaxed whitespace-pre-line", r.status === "error" && "text-critical-ink")}>{r.answer}</p>
+      <p className={cx("text-[16px] leading-relaxed whitespace-pre-line break-words", r.status === "error" && "text-critical-ink")}>{r.answer}</p>
 
       {onFollowUp && followUpCategories.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-2" aria-label="Suggested categories">
@@ -276,18 +291,30 @@ export function AnswerCard({
       )}
 
       {r.sources.length > 0 && (
+        <details className="group group/sources min-w-0 rounded-xl border border-hairline p-3">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium">
+        <span>Official sources</span>
+        <span className="text-ink-3 group-open/sources:hidden">View sources</span>
+        <span className="hidden text-ink-3 group-open/sources:inline">Close</span>
+      </summary>
+      <div className="mt-3 min-w-0">
         <ul className="mt-4 grid gap-2 sm:grid-cols-2" aria-label="Sources">
           {r.sources.map((s, i) => (
             <SourceCard key={`${s.url}-${s.heading}-${i}`} source={s} index={i + 1} />
           ))}
         </ul>
+      </div>
+    </details>
       )}
 
       {r.tool && (
-        <details className="group mt-4 rounded-[16px] bg-surface-2 p-4" open>
+        <details className="group mt-4 rounded-[16px] bg-surface-2 p-4">
           <summary className="flex cursor-pointer list-none items-center justify-between text-[13px] font-semibold text-ink-2">
-            How I got this
-            <span className="text-[13px] font-normal text-ink-3 group-open:hidden">Show</span>
+            How was this answer generated?
+            <span className="text-[13px] font-normal text-ink-3">
+              <span className="group-open:hidden">Show</span>
+              <span className="hidden group-open:inline">Close</span>
+            </span>
           </summary>
           <ol className="mt-3">
             <Step icon={<Route />} title={`Picked: ${tool}`} tag="AI model">

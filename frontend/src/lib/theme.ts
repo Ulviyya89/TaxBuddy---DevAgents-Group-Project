@@ -5,7 +5,7 @@ const KEY = "taxbuddy-theme";
 
 export function storedTheme(): ThemeChoice {
   const value = localStorage.getItem(KEY);
-  return value === "light" || value === "dark" ? value : "system";
+  return value === "light" || value === "dark" || value === "system" ? value : "light";
 }
 
 export function applyTheme(choice: ThemeChoice): void {
@@ -14,8 +14,7 @@ export function applyTheme(choice: ThemeChoice): void {
 }
 
 export function setTheme(choice: ThemeChoice): void {
-  if (choice === "system") localStorage.removeItem(KEY);
-  else localStorage.setItem(KEY, choice);
+  localStorage.setItem(KEY, choice);
   applyTheme(choice);
 }
 
