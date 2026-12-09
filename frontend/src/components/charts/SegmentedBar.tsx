@@ -4,8 +4,8 @@
 import { cad, percent, toNumber } from "../../lib/format";
 
 const COLORS = ["var(--series-1)", "var(--series-2)", "var(--series-3)", "var(--series-4)", "var(--series-5)"];
-// Label ink inside each fill (white on deep blue, near-black on bright fills) for WCAG AA ≥ 4.5:1.
-const INK = ["#fff", "#0b0b0b", "#0b0b0b", "#0b0b0b", "#0b0b0b"];
+// Label ink inside each fill, set per theme in index.css (--on-series-N) for WCAG AA ≥ 4.5:1.
+const INK = COLORS.map((_, i) => `var(--on-series-${i + 1})`);
 
 export interface Part {
   label: string;

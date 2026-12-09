@@ -35,7 +35,7 @@ check "demo profile" "$(api "$API/profile" | json 'd["display_name"]')" Alex
 account=$(api "$API/accounts" | json '[a["id"] for a in d if a["kind"]=="chequing"][0]')
 report=$(api -F "account_id=$account" -F "file=@data/demo/december.csv;type=text/csv" "$API/transactions/import")
 check "re-import skips duplicates" "$(echo "$report" | json 'd["imported"]')" 0
-check "review queue has the 3 rows below the 0.91 threshold" \
+check "review queue has the 3 rows below the 0.92 threshold" \
   "$(api "$API/transactions?needs_review=true" | json 'd["total"]')" 3
 check "alerts generated" "$(api "$API/dashboard" | json 'd["alerts"]["unread"] >= 3')" True
 

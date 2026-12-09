@@ -4,10 +4,14 @@ Run: ``./scripts/train`` (or ``PYTHONPATH=backend .venv/bin/python ml/train.py``
 
 1. **Clean** ``ml/data/labelled_transactions.csv``: trim, drop empty or unknown-label
    rows and exact duplicates; prepare text as the API does (``prepare_text``).
+   Emmanuel's noisy bank-statement dataset (``data/processed/``) is mapped to the app's
+   categories (``emmanuel_category``) and cleaned the same way.
 2. **Split** 70/15/15 *before* fitting anything, TF-IDF included, grouped by cleaned
    text: rows that read the same after cleaning (``spotify moneyout``) stay in one split,
-   so the test set never contains a description the model was trained on. A separate
-   **unseen-merchant stress test** holds out whole merchants to show the model's limit.
+   so the test set never contains a description the model was trained on. Emmanuel's
+   train and validation files join ours (minus any row that reads like one of our test
+   rows). A separate **unseen-merchant stress test** holds out whole merchants to show
+   the model's limit, and his ``test_unseen`` and ``test_seen`` files are scored too.
 3. **Compare** the keyword baseline with Naive Bayes, logistic regression and a linear
    SVM (each with a small parameter grid) on validation macro F1. Macro F1 weighs small
    categories (Fees, Education) as much as Dining, which matters because a wrong small
@@ -56,6 +60,12 @@ from app.ml.features import AMOUNT_LABELS, KeywordBaseline, explain, make_pipeli
 AMOUNT_TOKENS = frozenset(AMOUNT_LABELS)
 
 DATA = ML_DIR / "data" / "labelled_transactions.csv"
+EMMANUEL_DATA = ML_DIR.parent / "data" / "processed"  # Emmanuel's noisy bank-statement dataset
+EMMANUEL_RENAME = {"Bank Fees": "Fees", "Transfers": "Transfer"}
+EMMANUEL_PHONE = frozenset(
+    {"VIRGIN PLUS", "FIDO", "ROGERS", "KOODO", "PUBLIC MOBILE", "CHATR", "BELL CANADA", "FREEDOM MOBILE"}
+)
+EMMANUEL_UTILITIES = frozenset({"TEKSAVVY", "HYDRO OTTAWA", "ENBRIDGE GAS"})
 ARTIFACTS = ML_DIR / "artifacts"
 REPORTS = ML_DIR / "reports"
 SEED = 7
@@ -67,15 +77,64 @@ GRID = {
 }
 
 
-def load_clean(path: Path = DATA) -> tuple[list[dict], dict[str, int]]:
-    """Read and clean the labelled rows; return them and counts of what was dropped."""
+def emmanuel_category(row: dict) -> str | None:
+    """The app's category for a row of Emmanuel's dataset, or None when there is no honest one.
+
+    His ``Utilities & Phone`` is split by merchant: mobile carriers (Rogers and Bell
+    included, which the app's own data files under Phone for mobile plans) become Phone,
+    gas, hydro and home internet become Utilities. A row of that label from any other
+    merchant is one of his deliberate label errors and has no mapping.
+    """
+    category = (row.get("category") or "").strip()
+    if category != "Utilities & Phone":
+        return EMMANUEL_RENAME.get(category, category)
+    if row.get("merchant") in EMMANUEL_PHONE:
+        return "Phone"
+    if row.get("merchant") in EMMANUEL_UTILITIES:
+        return "Utilities"
+    return None
+
+
+def load_emmanuel(split: str, keep_label_noise: bool) -> list[dict]:
+    """Emmanuel's ``data/processed/<split>.csv``, relabelled and cleaned like the app's rows.
+
+    Test splits leave out his deliberately mislabelled rows (``label_noise`` 1): a wrong
+    label there would score a right prediction as an error.
+    """
+
+    def relabel(row: dict) -> str | None:
+        if not keep_label_noise and row.get("label_noise") == "1":
+            return None
+        return emmanuel_category(row)
+
+    rows, _ = load_clean(EMMANUEL_DATA / f"{split}.csv", relabel)
+    return rows
+
+
+def same_merchant(a: str, b: str) -> bool:
+    """True when one merchant name starts with the other ("FIDO" and "FIDO MOBILE")."""
+    a, b = a.casefold(), b.casefold()
+    return a.startswith(b) or b.startswith(a)
+
+
+def without_merchants(rows: list[dict], held_out: set[str]) -> list[dict]:
+    """The rows whose merchant is none of ``held_out`` (compared with ``same_merchant``)."""
+    return [r for r in rows if not any(same_merchant(r["merchant"], m) for m in held_out)]
+
+
+def load_clean(path: Path = DATA, relabel=None) -> tuple[list[dict], dict[str, int]]:
+    """Read and clean the labelled rows; return them and counts of what was dropped.
+
+    ``relabel(row)`` gives a row's category in the app's list (None drops it); by
+    default the file's own ``category`` column is used.
+    """
     with path.open(newline="", encoding="utf-8") as handle:
         raw = list(csv.DictReader(handle))
     dropped = Counter()
     rows, seen = [], set()
     for row in raw:
         description = " ".join((row.get("description") or "").split())
-        category = (row.get("category") or "").strip()
+        category = relabel(row) if relabel else (row.get("category") or "").strip()
         try:
             amount = float(row["amount"])
         except (KeyError, ValueError):
@@ -171,6 +230,26 @@ def plot_confusion(matrix: np.ndarray, labels: list[str], path: Path) -> None:
     plt.close(fig)
 
 
+def texts_and_labels(rows: list[dict]) -> tuple[list[str], list[str]]:
+    return [r["text"] for r in rows], [r["category"] for r in rows]
+
+
+def held_out_scores(model, baseline, rows: list[dict], threshold: float) -> dict:
+    """Scores of ``model`` and the keyword baseline on extra held-out rows, and the threshold's effect."""
+    x, y = texts_and_labels(rows)
+    proba = model.predict_proba(x)
+    pred = model.classes_[proba.argmax(axis=1)]
+    return {
+        "rows": len(rows),
+        "model": scores(y, pred.tolist()),
+        "baseline": scores(y, baseline.predict(x).tolist()),
+        **{
+            f"at_threshold_{k}": v
+            for k, v in at_threshold(proba.max(axis=1), pred == np.array(y), threshold).items()
+        },
+    }
+
+
 def main() -> None:
     import mlflow
 
@@ -183,22 +262,33 @@ def main() -> None:
 
     rows, dropped = load_clean()
     train_idx, val_idx, test_idx = grouped_split(rows, "group")
-    text = [r["text"] for r in rows]
-    label = [r["category"] for r in rows]
-    pick = lambda idx, seq: [seq[i] for i in idx]  # noqa: E731
-    x_train, y_train = pick(train_idx, text), pick(train_idx, label)
-    x_val, y_val = pick(val_idx, text), pick(val_idx, label)
-    x_test, y_test = pick(test_idx, text), pick(test_idx, label)
+    test_rows = [rows[i] for i in test_idx]
+    # Emmanuel's train and validation rows join ours. None may read like one of our test rows,
+    # so the test split stays unseen; his own test splits are extra held-out checks (step 3).
+    test_groups = {r["group"].casefold() for r in test_rows}
+    extra = {
+        split: [
+            r for r in load_emmanuel(split, keep_label_noise=True) if r["group"].casefold() not in test_groups
+        ]
+        for split in ("train", "val")
+    }
+    train_rows = [rows[i] for i in train_idx] + extra["train"]
+    val_rows = [rows[i] for i in val_idx] + extra["val"]
+    dev_rows = train_rows + val_rows
+    x_train, y_train = texts_and_labels(train_rows)
+    x_val, y_val = texts_and_labels(val_rows)
+    x_test, y_test = texts_and_labels(test_rows)
     print(
-        f"rows {len(rows)} (dropped {dropped}); "
-        f"train {len(train_idx)}, val {len(val_idx)}, test {len(test_idx)}"
+        f"rows {len(rows)} (dropped {dropped}) + Emmanuel's {len(extra['train'])} train and "
+        f"{len(extra['val'])} validation; train {len(train_rows)}, val {len(val_rows)}, test {len(test_rows)}"
     )
 
     # 1. baseline and candidates, compared on validation only
     candidates = []
     with mlflow.start_run(run_name="model-comparison") as parent:
         split = "grouped by cleaned description (amount band left out) 70/15/15"
-        mlflow.log_params({"rows": len(rows), "split": split, "seed": SEED, **{
+        mlflow.log_params({"rows": len(rows), "emmanuel_rows": len(extra["train"]) + len(extra["val"]),
+                           "split": split, "seed": SEED, **{
             f"dropped_{k.replace(' ', '_')}": v for k, v in dropped.items()}})  # fmt: skip
         baseline = KeywordBaseline().fit(x_train, y_train)
         base_val = scores(y_val, baseline.predict(x_val).tolist())
@@ -226,28 +316,28 @@ def main() -> None:
         print(f"chosen: {best['model']} ({best['strength']})")
 
         # 2. threshold on unseen-merchant predictions of the chosen setup (train + validation only)
-        dev_idx = list(train_idx) + list(val_idx)
-        merchants = [rows[i]["merchant"].casefold() for i in dev_idx]
-        oof_conf, oof_correct = np.zeros(len(dev_idx)), np.zeros(len(dev_idx), dtype=bool)
-        for fit_pos, held_pos in GroupKFold(n_splits=5).split(dev_idx, groups=merchants):
+        x_dev, y_dev = texts_and_labels(dev_rows)
+        merchants = [r["merchant"].casefold() for r in dev_rows]
+        oof_conf, oof_correct = np.zeros(len(dev_rows)), np.zeros(len(dev_rows), dtype=bool)
+        for fit_pos, held_pos in GroupKFold(n_splits=5).split(x_dev, groups=merchants):
             fold = make_pipeline(best["model"], best["strength"]).fit(
-                [text[dev_idx[i]] for i in fit_pos], [label[dev_idx[i]] for i in fit_pos]
+                [x_dev[i] for i in fit_pos], [y_dev[i] for i in fit_pos]
             )
-            held_proba = fold.predict_proba([text[dev_idx[i]] for i in held_pos])
+            held_proba = fold.predict_proba([x_dev[i] for i in held_pos])
             oof_conf[held_pos] = held_proba.max(axis=1)
             oof_correct[held_pos] = fold.classes_[held_proba.argmax(axis=1)] == np.array(
-                [label[dev_idx[i]] for i in held_pos]
+                [y_dev[i] for i in held_pos]
             )
         threshold = choose_threshold(oof_conf, oof_correct)
 
         # 3. refit on train + validation; the test split is used once, here
-        final = make_pipeline(best["model"], best["strength"]).fit(x_train + x_val, y_train + y_val)
+        final = make_pipeline(best["model"], best["strength"]).fit(x_dev, y_dev)
         proba = final.predict_proba(x_test)
         test_pred = final.classes_[proba.argmax(axis=1)]
         confidence = proba.max(axis=1)
         correct = test_pred == np.array(y_test)
         test_scores = scores(y_test, test_pred.tolist())
-        fit_scores = scores(y_train + y_val, final.predict(x_train + x_val).tolist())
+        fit_scores = scores(y_dev, final.predict(x_dev).tolist())
         base_test = scores(y_test, baseline.predict(x_test).tolist())
         flagged = at_threshold(confidence, correct, threshold["threshold"])
         labels = [c for c in CATEGORIES if c in set(y_test) | set(test_pred)]
@@ -256,10 +346,26 @@ def main() -> None:
         report = classification_report(y_test, test_pred, labels=labels, zero_division=0, output_dict=True)
 
         # Stress test: hold out whole merchants (their own split, never used for choices).
+        # Emmanuel's rows from those merchants are left out of its training too.
         m_train, _, m_test = grouped_split(rows, "merchant")
-        stress = make_pipeline(best["model"], best["strength"]).fit(pick(m_train, text), pick(m_train, label))
-        unseen = scores(pick(m_test, label), stress.predict(pick(m_test, text)).tolist())
-        unseen_base = scores(pick(m_test, label), baseline.predict(pick(m_test, text)).tolist())
+        x_stress, y_stress = texts_and_labels([rows[i] for i in m_test])
+        stress_train = [rows[i] for i in m_train] + without_merchants(
+            extra["train"] + extra["val"], {rows[i]["merchant"] for i in m_test}
+        )
+        stress = make_pipeline(best["model"], best["strength"]).fit(*texts_and_labels(stress_train))
+        unseen = scores(y_stress, stress.predict(x_stress).tolist())
+        unseen_base = scores(y_stress, baseline.predict(x_stress).tolist())
+
+        # Emmanuel's test splits, each used once. For his unseen merchants the model is refit
+        # without them (some also appear in our data), so they are new to it as in his design.
+        e_unseen = load_emmanuel("test_unseen", keep_label_noise=False)
+        e_seen = load_emmanuel("test_seen", keep_label_noise=False)
+        fair = without_merchants(dev_rows, {r["merchant"] for r in e_unseen})
+        fair_model = make_pipeline(best["model"], best["strength"]).fit(*texts_and_labels(fair))
+        emmanuel_tests = {
+            "unseen_merchants": held_out_scores(fair_model, baseline, e_unseen, threshold["threshold"]),
+            "seen_merchants": held_out_scores(final, baseline, e_seen, threshold["threshold"]),
+        }
 
         # 4. three explained test predictions: confident and right, flagged, wrong
         examples = []
@@ -283,7 +389,7 @@ def main() -> None:
         ]
         # A kind with no test row (e.g. nothing fell below the threshold) is left out.
         for kind_label, i in ((k, i) for k, i in picks if i is not None):
-            row = rows[test_idx[i]]
+            row = test_rows[i]
             examples.append(
                 {
                     "case": kind_label,
@@ -308,9 +414,11 @@ def main() -> None:
             "target_precision": TARGET_PRECISION,
             "classes": final.classes_.tolist(),
             "rows": {
-                "train": len(train_idx),
-                "validation": len(val_idx),
-                "test": len(test_idx),
+                "train": len(train_rows),
+                "validation": len(val_rows),
+                "test": len(test_rows),
+                "emmanuel_train": len(extra["train"]),
+                "emmanuel_validation": len(extra["val"]),
                 "dropped": dropped,
             },  # fmt: skip
             "validation": {**best["val"], **{f"threshold_{k}": v for k, v in threshold.items()}},
@@ -318,6 +426,7 @@ def main() -> None:
             "test": {**test_scores, **{f"at_threshold_{k}": v for k, v in flagged.items()}},
             "baseline_test": base_test,
             "unseen_merchants": {"model": unseen, "baseline": unseen_base, "rows": len(m_test)},
+            "emmanuel_tests": emmanuel_tests,
             "top_confusions": [{"true": t, "predicted": p, "count": n} for (t, p), n in confusions],
             "per_class_f1": {c: round(report[c]["f1-score"], 3) for c in labels},
             "examples": examples,
@@ -332,6 +441,8 @@ def main() -> None:
         mlflow.log_metrics({f"test_at_threshold_{k}": v for k, v in flagged.items()})
         mlflow.log_metrics({f"baseline_test_{k}": v for k, v in base_test.items()})
         mlflow.log_metrics({f"unseen_merchants_{k}": v for k, v in unseen.items()})
+        for name, result in emmanuel_tests.items():
+            mlflow.log_metric(f"emmanuel_{name}_macro_f1", result["model"]["macro_f1"])
         mlflow.log_artifact(str(REPORTS / "confusion_matrix.png"))
         mlflow.log_artifact(str(REPORTS / "evaluation.md"))
         mlflow.log_artifact(str(ARTIFACTS / "model_card.json"))
@@ -352,9 +463,11 @@ def render_report(card: dict, candidates: list[dict], labels: list[str], matrix:
         f"_Generated by `ml/train.py` on {card['trained_at']}. Do not edit by hand._",
         "",
         f"Rows: train {card['rows']['train']}, validation {card['rows']['validation']}, "
-        f"test {card['rows']['test']}. Grouped by cleaned description (amount band left out), "
-        "so no test description was seen in training. "
-        f"Dropped while cleaning: {card['rows']['dropped'] or 'none'}.",
+        f"test {card['rows']['test']}. Train and validation include {card['rows']['emmanuel_train']} and "
+        f"{card['rows']['emmanuel_validation']} rows of Emmanuel's dataset (`data/processed/`), mapped to "
+        "the app's categories. The test split is the app's own data. Grouped by cleaned description "
+        "(amount band left out), so no test description was seen in training. "
+        f"Dropped while cleaning the app's data: {card['rows']['dropped'] or 'none'}.",
         "",
         "## Model comparison (validation, chosen on macro F1)",
         "",
@@ -389,6 +502,23 @@ def render_report(card: dict, candidates: list[dict], labels: list[str], matrix:
         "figure to expect for a store the model has never seen. The keyword hints and the name's "
         "meaning carry it. "
         "That gap is why the review threshold is chosen on unseen merchants.",
+        "",
+        "**Emmanuel's test splits** (his deliberate label errors left out, each scored once):",
+        "",
+        "| Split | Rows | Model macro F1 | Keyword rules | Auto-filed | Right when auto-filed |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for name, title in (("unseen_merchants", "Unseen merchants (`test_unseen`)"),
+                        ("seen_merchants", "Known merchants (`test_seen`)")):  # fmt: skip
+        t = card["emmanuel_tests"][name]
+        lines.append(
+            f"| {title} | {t['rows']} | {t['model']['macro_f1']:.3f} | {t['baseline']['macro_f1']:.3f} | "
+            f"{_pct(t['at_threshold_coverage'])} | {_pct(t['at_threshold_precision_auto'])} |"
+        )
+    lines += [
+        "",
+        "For `test_unseen` the model is refit without those merchants, since some also appear in the "
+        "app's data.",
         "",
         "## Review threshold",
         "",

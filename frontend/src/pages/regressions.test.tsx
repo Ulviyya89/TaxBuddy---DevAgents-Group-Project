@@ -10,6 +10,9 @@ import { CategoryBars } from "../components/charts/CategoryBars";
 import { TrendChart } from "../components/charts/TrendChart";
 import { Card } from "../components/ui";
 import { errorMessage } from "../lib/api";
+import { ShellProvider } from "../lib/shell";
+import type { Profile } from "../lib/types";
+import { Onboarding } from "./Onboarding";
 import { ASK_THREAD_KEY, Composer, TAX_THREAD_KEY, clearStoredConversations } from "./ask/AskBuddyPage";
 import PaychequesPage from "./paycheques/PaychequesPage";
 import SavingsPage from "./savings/SavingsPage";
@@ -86,6 +89,55 @@ describe("Frontend bug regressions", () => {
     expect(screen.queryByText("−$0.00")).not.toBeInTheDocument();
     const submitButtons = screen.getAllByRole("button", { name: "Add paycheque" });
     expect(submitButtons.at(-1)).toBeEnabled();
+  });
+
+  it("explains why Add paycheque is disabled when deductions exceed gross pay", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) => {
+        if (url.includes("/paycheques/summary")) {
+          return jsonResponse({ year: 2026, count: 0, gross: "0.00", net: "0.00", deductions: [], take_home_share: 0 });
+        }
+        return jsonResponse([]);
+      }),
+    );
+    render(
+      <MemoryRouter>
+        <ToastProvider>
+          <PaychequesPage />
+        </ToastProvider>
+      </MemoryRouter>,
+    );
+    await userEvent.click((await screen.findAllByRole("button", { name: /Add paycheque/ }))[0]);
+    await userEvent.type(screen.getByLabelText("Gross pay"), "100");
+    await userEvent.type(screen.getByLabelText("Income tax"), "150");
+
+    const submit = screen.getAllByRole("button", { name: "Add paycheque" }).at(-1)!;
+    expect(submit).toBeDisabled();
+    expect(screen.getByText(/Deductions add up to more than gross pay/)).toBeInTheDocument();
+  });
+
+  it("clears a failed demo-data error when the welcome screen moves to account setup", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) => {
+        if (url.endsWith("/demo/seed")) return jsonResponse({ detail: "Demo data could not be loaded." }, 500);
+        if (url.includes("/transactions")) return jsonResponse({ items: [], total: 0 });
+        return jsonResponse([]);
+      }),
+    );
+    render(
+      <MemoryRouter>
+        <ShellProvider email="test@example.com" profile={{ id: 1, display_name: "", onboarded: false } as unknown as Profile} setProfile={() => {}}>
+          <Onboarding />
+        </ShellProvider>
+      </MemoryRouter>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: /Explore with demo data/ }));
+    expect(await screen.findByText("Demo data could not be loaded.")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Set up my account" }));
+    expect(screen.queryByText("Demo data could not be loaded.")).not.toBeInTheDocument();
   });
 
   it("assigns unique title ids across mounted Sheets and does not fire onClose twice", async () => {

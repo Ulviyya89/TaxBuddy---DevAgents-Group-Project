@@ -4,7 +4,22 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-[ -d .venv ] || python3 -m venv .venv
+# The plain python3 on a Mac is often Apple's 3.9, which can't install the requirements,
+# so take the newest Python 3.11 or later on the PATH.
+new_enough() { "$1" -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null; }
+if [ ! -d .venv ]; then
+  PY=""
+  for candidate in python3.13 python3.12 python3.11 python3; do
+    if command -v "$candidate" >/dev/null && new_enough "$candidate"; then PY=$candidate; break; fi
+  done
+  [ -n "$PY" ] || { echo "TaxBuddy needs Python 3.11 or later: install it from python.org, then rerun." >&2; exit 1; }
+  "$PY" -m venv .venv
+fi
+new_enough .venv/bin/python || {
+  echo ".venv uses $(.venv/bin/python --version 2>&1), but TaxBuddy needs 3.11 or later." \
+    "Delete the .venv folder and rerun ./scripts/setup." >&2
+  exit 1
+}
 # Environments created by uv have no pip; add it if missing.
 .venv/bin/python -m pip --version >/dev/null 2>&1 || .venv/bin/python -m ensurepip --upgrade >/dev/null
 .venv/bin/python -m pip install --quiet --upgrade pip

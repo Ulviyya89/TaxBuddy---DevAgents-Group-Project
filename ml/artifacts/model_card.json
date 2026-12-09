@@ -1,8 +1,8 @@
 {
-  "trained_at": "2026-12-07T22:34:34+00:00",
+  "trained_at": "2026-12-09T16:28:02+00:00",
   "model": "linear_svm",
   "strength": 0.5,
-  "threshold": 0.91,
+  "threshold": 0.92,
   "target_precision": 0.95,
   "classes": [
     "Dining",
@@ -22,36 +22,38 @@
     "Utilities"
   ],
   "rows": {
-    "train": 4246,
-    "validation": 894,
+    "train": 7415,
+    "validation": 1573,
     "test": 858,
+    "emmanuel_train": 3169,
+    "emmanuel_validation": 679,
     "dropped": {
       "exact duplicate": 2
     }
   },
   "validation": {
-    "accuracy": 0.9798657718120806,
-    "macro_f1": 0.982181499732171,
-    "macro_precision": 0.9904121761063976,
-    "macro_recall": 0.9756437242675775,
-    "threshold_threshold": 0.91,
-    "threshold_precision_auto": 0.9531187922129519,
-    "threshold_coverage": 0.4896887159533074
+    "accuracy": 0.9478703115066751,
+    "macro_f1": 0.956354344710319,
+    "macro_precision": 0.9630456448285608,
+    "macro_recall": 0.9512864865858323,
+    "threshold_threshold": 0.92,
+    "threshold_precision_auto": 0.9574875526618154,
+    "threshold_coverage": 0.29049844236760125
   },
   "train_fit": {
-    "accuracy": 0.9959143968871595,
-    "macro_f1": 0.9971577909006102,
-    "macro_precision": 0.9976877512164164,
-    "macro_recall": 0.9966552773509295
+    "accuracy": 0.9737427681352915,
+    "macro_f1": 0.9784261863226829,
+    "macro_precision": 0.978750611128024,
+    "macro_recall": 0.9781688563785257
   },
   "test": {
-    "accuracy": 0.9743589743589743,
-    "macro_f1": 0.9702012046948465,
-    "macro_precision": 0.9884474474474474,
-    "macro_recall": 0.9603579347481787,
-    "at_threshold_coverage": 0.9009324009324009,
-    "at_threshold_precision_auto": 0.9961190168175937,
-    "at_threshold_errors_caught": 0.8636363636363636
+    "accuracy": 0.9790209790209791,
+    "macro_f1": 0.9804399470406011,
+    "macro_precision": 0.9862093109151933,
+    "macro_recall": 0.9771717875620314,
+    "at_threshold_coverage": 0.8962703962703963,
+    "at_threshold_precision_auto": 1.0,
+    "at_threshold_errors_caught": 1.0
   },
   "baseline_test": {
     "accuracy": 0.5722610722610723,
@@ -61,10 +63,10 @@
   },
   "unseen_merchants": {
     "model": {
-      "accuracy": 0.621867881548975,
-      "macro_f1": 0.699822563194908,
-      "macro_precision": 0.7786087581752095,
-      "macro_recall": 0.711227730874888
+      "accuracy": 0.6321184510250569,
+      "macro_f1": 0.656952120920081,
+      "macro_precision": 0.7463804831186825,
+      "macro_recall": 0.707547115326639
     },
     "baseline": {
       "accuracy": 0.5455580865603644,
@@ -74,12 +76,45 @@
     },
     "rows": 878
   },
-  "top_confusions": [
-    {
-      "true": "Education",
-      "predicted": "Shopping",
-      "count": 9
+  "emmanuel_tests": {
+    "unseen_merchants": {
+      "rows": 1295,
+      "model": {
+        "accuracy": 0.6972972972972973,
+        "macro_f1": 0.6487828450120988,
+        "macro_precision": 0.6851277481737005,
+        "macro_recall": 0.6625428586942446
+      },
+      "baseline": {
+        "accuracy": 0.4702702702702703,
+        "macro_f1": 0.45447906952750716,
+        "macro_precision": 0.5917924751962842,
+        "macro_recall": 0.45436305107109826
+      },
+      "at_threshold_coverage": 0.3073359073359073,
+      "at_threshold_precision_auto": 1.0,
+      "at_threshold_errors_caught": 1.0
     },
+    "seen_merchants": {
+      "rows": 664,
+      "model": {
+        "accuracy": 0.947289156626506,
+        "macro_f1": 0.9567002870757659,
+        "macro_precision": 0.958621404082326,
+        "macro_recall": 0.9553235646710245
+      },
+      "baseline": {
+        "accuracy": 0.4954819277108434,
+        "macro_f1": 0.5632717677196042,
+        "macro_precision": 0.8531101521075268,
+        "macro_recall": 0.5281382052008337
+      },
+      "at_threshold_coverage": 0.7259036144578314,
+      "at_threshold_precision_auto": 1.0,
+      "at_threshold_errors_caught": 1.0
+    }
+  },
+  "top_confusions": [
     {
       "true": "Groceries",
       "predicted": "Shopping",
@@ -88,27 +123,37 @@
     {
       "true": "Entertainment",
       "predicted": "Dining",
-      "count": 4
+      "count": 6
     },
     {
       "true": "Entertainment",
-      "predicted": "Subscriptions",
-      "count": 2
+      "predicted": "Health",
+      "count": 3
+    },
+    {
+      "true": "Education",
+      "predicted": "Shopping",
+      "count": 1
+    },
+    {
+      "true": "Personal",
+      "predicted": "Health",
+      "count": 1
     }
   ],
   "per_class_f1": {
     "Groceries": 0.978,
-    "Dining": 0.989,
+    "Dining": 0.984,
     "Transport": 1.0,
     "Housing": 1.0,
     "Utilities": 1.0,
     "Phone": 1.0,
-    "Subscriptions": 0.986,
-    "Shopping": 0.933,
-    "Entertainment": 0.923,
-    "Health": 1.0,
-    "Education": 0.743,
-    "Personal": 1.0,
+    "Subscriptions": 1.0,
+    "Shopping": 0.966,
+    "Entertainment": 0.88,
+    "Health": 0.943,
+    "Education": 0.977,
+    "Personal": 0.98,
     "Fees": 1.0,
     "Income": 1.0,
     "Transfer": 1.0
@@ -120,23 +165,19 @@
       "amount": -23.14,
       "true": "Dining",
       "predicted": "Dining",
-      "confidence": 0.988,
+      "confidence": 0.967,
       "top_words": [
         {
-          "word": "meaning of the name",
-          "weight": 1.013
+          "word": "burrito",
+          "weight": 1.062
         },
         {
-          "word": "burrito",
-          "weight": 1.012
+          "word": "meaning of the name",
+          "weight": 0.879
         },
         {
           "word": "amtunder25",
-          "weight": 0.101
-        },
-        {
-          "word": "moneyout",
-          "weight": 0.006
+          "weight": 0.134
         }
       ]
     },
@@ -146,49 +187,49 @@
       "amount": -108.95,
       "true": "Personal",
       "predicted": "Personal",
-      "confidence": 0.749,
+      "confidence": 0.656,
       "top_words": [
         {
           "word": "beauty",
-          "weight": 0.517
+          "weight": 0.502
         },
         {
           "word": "meaning of the name",
-          "weight": 0.467
+          "weight": 0.448
         },
         {
           "word": "bar",
-          "weight": 0.157
+          "weight": 0.172
         },
         {
           "word": "demo",
-          "weight": 0.1
+          "weight": 0.119
         }
       ]
     },
     {
       "case": "confidently wrong",
-      "description": "WALMART",
-      "amount": -151.88,
-      "true": "Groceries",
+      "description": "Demo Textbook Store",
+      "amount": -270.82,
+      "true": "Education",
       "predicted": "Shopping",
-      "confidence": 0.983,
+      "confidence": 0.892,
       "top_words": [
         {
-          "word": "walmart",
-          "weight": 0.647
-        },
-        {
           "word": "amtunder400",
-          "weight": 0.505
+          "weight": 0.501
         },
         {
           "word": "meaning of the name",
-          "weight": 0.368
+          "weight": 0.348
+        },
+        {
+          "word": "store",
+          "weight": 0.326
         },
         {
           "word": "moneyout",
-          "weight": 0.113
+          "weight": 0.124
         }
       ]
     }

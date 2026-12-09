@@ -213,7 +213,7 @@ export function Dashboard() {
         <Card
           title={
             <span className="flex items-center gap-2">
-              <Bell className="size-5 text-accent-ink" aria-hidden /> Alerts {d.alerts.unread > 0 && <span className="rounded-full bg-critical px-1.5 text-[12px] leading-5 text-white">{d.alerts.unread}</span>}
+              <Bell className="size-5 text-accent-ink" aria-hidden /> Alerts {d.alerts.unread > 0 && <span className="rounded-full bg-critical-ink px-1.5 text-[12px] leading-5 text-surface">{d.alerts.unread}</span>}
             </span>
           }
           subtitle="Bills, budgets and upcoming dates"

@@ -31,6 +31,12 @@ export function Onboarding() {
   const [name, setName] = useState("");
   const [account, setAccount] = useState({ name: "Chequing", kind: "chequing" as AccountKind, balance: "" });
 
+  // An error belongs to the step that raised it, so moving between steps clears it.
+  function goTo(next: "welcome" | "setup") {
+    setError(undefined);
+    setStep(next);
+  }
+
   async function signOut() {
     setBusy("signout");
     setError(undefined);
@@ -122,7 +128,7 @@ export function Onboarding() {
               <Button size="lg" className="flex-1" loading={busy === "demo"} icon={<Sparkles className="size-4" />} onClick={useDemo}>
                 Explore with demo data
               </Button>
-              <Button size="lg" variant="secondary" className="flex-1" disabled={busy !== null} onClick={() => setStep("setup")}>
+              <Button size="lg" variant="secondary" className="flex-1" disabled={busy !== null} onClick={() => goTo("setup")}>
                 Set up my account
               </Button>
             </div>
@@ -131,7 +137,7 @@ export function Onboarding() {
           <form onSubmit={finishSetup} className="flex flex-col gap-5">
             <button
               type="button"
-              onClick={() => setStep("welcome")}
+              onClick={() => goTo("welcome")}
               className="-ml-1 inline-flex w-fit items-center gap-1 rounded-full px-1 text-[14px] font-medium text-accent-ink"
             >
               <ArrowLeft className="size-4" aria-hidden /> Back

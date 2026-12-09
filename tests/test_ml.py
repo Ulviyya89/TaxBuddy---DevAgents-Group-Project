@@ -13,7 +13,7 @@ from app.ml.classifier import CategoryClassifier
 from app.ml.features import KeywordBaseline, NameMeaning, amount_band, prepare_text
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ml"))
-from train import choose_threshold, grouped_split  # noqa: E402
+from train import choose_threshold, emmanuel_category, grouped_split, without_merchants  # noqa: E402
 
 
 def test_prepare_text_drops_codes_and_network_words_and_adds_direction_and_size():
@@ -132,3 +132,21 @@ def test_explain_respects_char_wb_word_boundaries():
     # or " c"). With boundary-aware char_wb matching, "zoz" gets no Housing credit.
     words = {w.word for w in explain(pipe, "condo zoz", "Housing", top=10)}
     assert "condo" in words and "zoz" not in words
+
+
+def test_emmanuel_categories_map_to_the_apps_list():
+    def category(label: str, merchant: str = "ANY") -> str | None:
+        return emmanuel_category({"category": label, "merchant": merchant})
+
+    assert category("Bank Fees") == "Fees" and category("Transfers") == "Transfer"
+    assert category("Groceries") == "Groceries"
+    assert category("Utilities & Phone", "KOODO") == "Phone"
+    assert category("Utilities & Phone", "ENBRIDGE GAS") == "Utilities"
+    assert category("Utilities & Phone", "TEKSAVVY") == "Utilities"
+    # one of his deliberate label errors: no honest category, so the row is dropped
+    assert category("Utilities & Phone", "POPEYES") is None
+
+
+def test_held_out_merchants_leave_training_under_either_spelling():
+    rows = [{"merchant": m} for m in ("FIDO", "FIDO MOBILE", "LOBLAWS")]
+    assert without_merchants(rows, {"FIDO MOBILE"}) == [{"merchant": "LOBLAWS"}]

@@ -1,0 +1,132 @@
+"""Compare training data: the app's own, Emmanuel's only, and both combined (what ships).
+
+Run: ``PYTHONPATH=backend .venv/bin/python ml/compare_datasets.py`` (about 10 minutes).
+Writes ``ml/reports/dataset_comparison.md``. This is the evidence for training on both
+datasets. ``ml/train.py`` is what trains the shipped model.
+
+Each training set follows the ``ml/train.py`` protocol on its own: model and strength
+chosen on its validation macro F1, threshold from 5-fold unseen-merchant predictions
+over its train + validation, refit, then four held-out sets nobody chose anything on:
+
+- A: the app's test split (the README's headline score)
+- B: the app's unseen-merchant stress test (extra rows from those merchants removed)
+- C: Emmanuel's ``test_unseen`` (those merchants removed from every training set)
+- D: Emmanuel's ``test_seen``
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import numpy as np
+from sklearn.model_selection import GroupKFold
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from train import (  # noqa: E402
+    GRID,
+    REPORTS,
+    at_threshold,
+    choose_threshold,
+    grouped_split,
+    load_clean,
+    load_emmanuel,
+    make_pipeline,
+    scores,
+    texts_and_labels,
+    without_merchants,
+)
+
+
+def choose(train: list[dict], val: list[dict]) -> tuple[str, float]:
+    """The model and strength with the best validation macro F1."""
+    x, y = texts_and_labels(train)
+    xv, yv = texts_and_labels(val)
+    results = {
+        (kind, s): scores(yv, make_pipeline(kind, s).fit(x, y).predict(xv).tolist())["macro_f1"]
+        for kind, strengths in GRID.items()
+        for s in strengths
+    }
+    return max(results, key=results.get)
+
+
+def unseen_merchant_threshold(dev: list[dict], kind: str, strength: float) -> float:
+    x, y = texts_and_labels(dev)
+    groups = [r["merchant"].casefold() for r in dev]
+    conf, correct = np.zeros(len(dev)), np.zeros(len(dev), dtype=bool)
+    for fit, held in GroupKFold(n_splits=5).split(x, groups=groups):
+        model = make_pipeline(kind, strength).fit([x[i] for i in fit], [y[i] for i in fit])
+        proba = model.predict_proba([x[i] for i in held])
+        conf[held] = proba.max(axis=1)
+        correct[held] = model.classes_[proba.argmax(axis=1)] == np.array([y[i] for i in held])
+    return choose_threshold(conf, correct)["threshold"]
+
+
+def evaluate(model, rows: list[dict], threshold: float) -> dict:
+    x, y = texts_and_labels(rows)
+    proba = model.predict_proba(x)
+    pred = model.classes_[proba.argmax(axis=1)]
+    effect = at_threshold(proba.max(axis=1), pred == np.array(y), threshold)
+    return {"macro_f1": scores(y, pred.tolist())["macro_f1"], **effect}
+
+
+def main() -> None:
+    app, _ = load_clean()
+    train_idx, val_idx, test_idx = grouped_split(app, "group")
+    app_train, app_val, app_test = ([app[i] for i in idx] for idx in (train_idx, val_idx, test_idx))
+    test_groups = {r["group"].casefold() for r in app_test}
+    e_train, e_val = (
+        [r for r in load_emmanuel(split, keep_label_noise=True) if r["group"].casefold() not in test_groups]
+        for split in ("train", "val")
+    )
+    e_unseen = load_emmanuel("test_unseen", keep_label_noise=False)
+    e_seen = load_emmanuel("test_seen", keep_label_noise=False)
+    m_train, _, m_test = grouped_split(app, "merchant")
+    stress_rows = [app[i] for i in m_test]
+    stress_merchants = {r["merchant"] for r in stress_rows}
+    unseen_merchants = {r["merchant"] for r in e_unseen}
+
+    setups = {
+        "App data only (before)": (app_train, app_val, [app[i] for i in m_train], []),
+        "Emmanuel's data only": (e_train, e_val, [], e_train + e_val),
+        "**Both combined (shipped)**": (app_train + e_train, app_val + e_val, [app[i] for i in m_train],
+                                        e_train + e_val),
+    }  # fmt: skip
+    lines = []
+    for name, (train, val, stress_app, stress_extra) in setups.items():
+        kind, strength = choose(train, val)
+        dev = train + val
+        threshold = unseen_merchant_threshold(dev, kind, strength)
+        final = make_pipeline(kind, strength).fit(*texts_and_labels(dev))
+        stress_train = stress_app + without_merchants(stress_extra, stress_merchants)
+        stress = make_pipeline(kind, strength).fit(*texts_and_labels(stress_train))
+        fair = make_pipeline(kind, strength).fit(*texts_and_labels(without_merchants(dev, unseen_merchants)))
+        a, b = evaluate(final, app_test, threshold), evaluate(stress, stress_rows, threshold)
+        c, d = evaluate(fair, e_unseen, threshold), evaluate(final, e_seen, threshold)
+        lines.append(
+            f"| {name} | {kind} {strength} | {threshold:.2f} | {a['macro_f1']:.3f} | {b['macro_f1']:.3f} | "
+            f"{c['macro_f1']:.3f} | {d['macro_f1']:.3f} | {a['errors_caught']:.0%} | {c['coverage']:.0%} |"
+        )
+        print(lines[-1], flush=True)
+
+    report = [
+        "# Training data comparison",
+        "",
+        "_Generated by `ml/compare_datasets.py`. Do not edit by hand._",
+        "",
+        "Macro F1 on four held-out sets. A: the app's test split (858 rows). B: the app's unseen-merchant "
+        f"stress test ({len(stress_rows)} rows). C: Emmanuel's unseen merchants ({len(e_unseen)} rows). "
+        f"D: Emmanuel's known merchants ({len(e_seen)} rows). Emmanuel's deliberate label errors are left "
+        "out of C and D.",
+        "",
+        "| Training data | Model | Threshold | A | B | C | D | A: wrong guesses sent to review "
+        "| C: auto-filed |",
+        "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        *lines,
+        "",
+    ]
+    (REPORTS / "dataset_comparison.md").write_text("\n".join(report), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
