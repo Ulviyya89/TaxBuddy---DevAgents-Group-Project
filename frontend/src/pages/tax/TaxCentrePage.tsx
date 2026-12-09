@@ -50,7 +50,7 @@ export default function TaxCentrePage() {
         subtitle="Understand Canadian and Ontario taxes with guidance from official government sources."
         actions={turns.length > 0 && <Button variant="secondary" size="sm" icon={<RotateCcw className="size-3.5" />} disabled={busy} onClick={clear}>New chat</Button>}
       />
-      <div className="grid min-w-0 gap-6 2xl:grid-cols-[minmax(0,1fr)_280px]">
+      <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
         <div className="flex min-h-[70dvh] min-w-0 flex-col gap-5">
           {turns.length > 0 ? (
             <div className="flex min-w-0 flex-col gap-6" aria-live="polite">

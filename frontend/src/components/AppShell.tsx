@@ -78,7 +78,7 @@ function NavLinks({ badges, onNavigate }: { badges: Record<string, number>; onNa
             <span
               className={cx(
                 "min-w-5 rounded-full px-1.5 text-center text-[12px] font-semibold leading-5",
-                isActive ? "bg-surface text-accent-ink" : "bg-critical-soft text-critical-ink",
+                isActive ? "bg-surface text-accent-ink" : "bg-critical-ink text-surface",
               )}
               aria-label={`${badges[item.to]} new`}
             >

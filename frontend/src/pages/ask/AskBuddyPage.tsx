@@ -168,7 +168,7 @@ export default function AskBuddyPage() {
     <div className="mx-auto flex min-h-[75dvh] w-full min-w-0 max-w-4xl flex-col">
       <PageHeader
         title="Ask Buddy"
-        subtitle="Understand your spending, discover insights and feel more confident about your money."
+        subtitle="Understand your spending, income, subscriptions and savings. Figures are calculated from your records, never guessed."
         actions={turns.length > 0 && <Button variant="secondary" size="sm" icon={<RotateCcw className="size-3.5" />} disabled={busy} onClick={clear}>New chat</Button>}
       />
       {status.data && !status.data.llm.reachable && (

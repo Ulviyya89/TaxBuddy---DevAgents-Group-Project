@@ -123,7 +123,7 @@ export function SourceCard({ source, index }: { source: SourceRef; index: number
       </span>
       <span className="mt-2 line-clamp-3 text-[13px] text-ink-2">{source.snippet}</span>
       <span className="mt-2 text-[12px] text-ink-3">
-        {parsed ? parsed.hostname : "Reference source"}
+        {parsed ? `${parsed.hostname} · ` : ""}closeness {source.score.toFixed(2)}
       </span>
     </>
   );
@@ -179,25 +179,23 @@ export function ProgressiveAnswerCard({
       </div>
 
       {sources.length > 0 && (
-        <details className="group group/sources min-w-0 rounded-xl border border-hairline p-3">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium">
-        <span>Official sources</span>
-        <span className="text-ink-3 group-open/sources:hidden">View sources</span>
-        <span className="hidden text-ink-3 group-open/sources:inline">Close</span>
-      </summary>
-      <div className="mt-3 min-w-0">
-        <ul className="mt-4 grid gap-2 sm:grid-cols-2" aria-label="Sources">
-          {sources.map((s, i) => (
-            <SourceCard key={`${s.url}-${s.heading}-${i}`} source={s} index={i + 1} />
-          ))}
-        </ul>
-      </div>
-    </details>
+        <details open className="group/sources mt-4 min-w-0 rounded-xl border border-hairline p-3">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[13px] font-semibold text-ink-2">
+            <span>Official sources</span>
+            <span className="font-normal text-ink-3 group-open/sources:hidden">Show</span>
+            <span className="hidden font-normal text-ink-3 group-open/sources:inline">Hide</span>
+          </summary>
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2" aria-label="Sources">
+            {sources.map((s, i) => (
+              <SourceCard key={`${s.url}-${s.heading}-${i}`} source={s} index={i + 1} />
+            ))}
+          </ul>
+        </details>
       )}
 
       {progress.tool && (
-        <details className="group mt-4 rounded-[16px] bg-surface-2 p-4">
-          <summary className="cursor-pointer text-[13px] font-semibold text-ink-2">View progress details</summary>
+        <details open className="group mt-4 rounded-[16px] bg-surface-2 p-4">
+          <summary className="cursor-pointer text-[13px] font-semibold text-ink-2">How I'm getting this</summary>
           <ol className="mt-3">
             <Step icon={<Route />} title={`Picked: ${tool}`} tag="AI model">
               “{progress.tool.reason}”
@@ -291,29 +289,27 @@ export function AnswerCard({
       )}
 
       {r.sources.length > 0 && (
-        <details className="group group/sources min-w-0 rounded-xl border border-hairline p-3">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium">
-        <span>Official sources</span>
-        <span className="text-ink-3 group-open/sources:hidden">View sources</span>
-        <span className="hidden text-ink-3 group-open/sources:inline">Close</span>
-      </summary>
-      <div className="mt-3 min-w-0">
-        <ul className="mt-4 grid gap-2 sm:grid-cols-2" aria-label="Sources">
-          {r.sources.map((s, i) => (
-            <SourceCard key={`${s.url}-${s.heading}-${i}`} source={s} index={i + 1} />
-          ))}
-        </ul>
-      </div>
-    </details>
+        <details open className="group/sources mt-4 min-w-0 rounded-xl border border-hairline p-3">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[13px] font-semibold text-ink-2">
+            <span>Official sources</span>
+            <span className="font-normal text-ink-3 group-open/sources:hidden">Show</span>
+            <span className="hidden font-normal text-ink-3 group-open/sources:inline">Hide</span>
+          </summary>
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2" aria-label="Sources">
+            {r.sources.map((s, i) => (
+              <SourceCard key={`${s.url}-${s.heading}-${i}`} source={s} index={i + 1} />
+            ))}
+          </ul>
+        </details>
       )}
 
       {r.tool && (
-        <details className="group mt-4 rounded-[16px] bg-surface-2 p-4">
+        <details open className="group mt-4 rounded-[16px] bg-surface-2 p-4">
           <summary className="flex cursor-pointer list-none items-center justify-between text-[13px] font-semibold text-ink-2">
-            How was this answer generated?
+            How I got this
             <span className="text-[13px] font-normal text-ink-3">
               <span className="group-open:hidden">Show</span>
-              <span className="hidden group-open:inline">Close</span>
+              <span className="hidden group-open:inline">Hide</span>
             </span>
           </summary>
           <ol className="mt-3">

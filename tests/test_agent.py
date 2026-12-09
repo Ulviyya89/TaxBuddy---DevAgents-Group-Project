@@ -27,6 +27,40 @@ def test_finance_question_uses_python_numbers_and_shows_tool_and_reason(make_age
     assert "2026-12-06" in llm.calls[0][0]  # router prompt got today's date
 
 
+HISTORY = [{"question": "How much did I spend on transport in November 2026?", "answer": "CAD 10.00."}]
+
+
+def test_follow_up_is_rewritten_from_history_before_routing(make_agent):
+    standalone = "How much did I spend on groceries in November 2026?"
+    agent, llm = make_agent(
+        {"question": standalone},
+        GROCERY_ROUTE,
+        {"answer": "You spent CAD 50.00 on Groceries in November 2026."},
+    )
+    response = agent.ask("And groceries?", HISTORY)
+    assert llm.calls[0][0] == load_prompt("question_rewrite.v1")
+    assert "transport in November 2026" in llm.calls[0][1]  # history reached the rewrite step
+    assert standalone in llm.calls[1][1]  # the router saw the standalone question
+    assert response.data["spending"] == "50.00"
+
+
+def test_failed_rewrite_keeps_the_question_as_asked(make_agent):
+    agent, llm = make_agent(
+        LLMError("down"),
+        GROCERY_ROUTE,
+        {"answer": "You spent CAD 50.00 on Groceries in November 2026."},
+    )
+    response = agent.ask("How much did I spend on groceries in November 2026?", HISTORY)
+    assert "groceries in November 2026" in llm.calls[1][1]
+    assert response.status == "answered"
+
+
+def test_no_history_means_no_rewrite_call(make_agent):
+    agent, llm = make_agent(GROCERY_ROUTE, {"answer": "You spent CAD 50.00 on Groceries in November 2026."})
+    agent.ask("How much did I spend on groceries in November 2026?", [])
+    assert len(llm.calls) == 2
+
+
 def test_answer_with_a_number_not_in_the_data_falls_back_to_the_computed_summary(make_agent):
     agent, _ = make_agent(GROCERY_ROUTE, {"answer": "You spent about CAD 55.00 on groceries."})
     response = agent.ask("How much did I spend on groceries in November 2026?")

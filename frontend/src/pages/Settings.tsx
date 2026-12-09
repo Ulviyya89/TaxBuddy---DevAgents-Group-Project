@@ -241,15 +241,15 @@ export default function Settings() {
                 <StatusPill status={s.llm.reachable ? "good" : "critical"}>{s.llm.reachable ? "Running" : "Not reachable"}</StatusPill>
               </Row>
               <details className="my-3 rounded-xl bg-surface-2 p-3">
-        <summary className="cursor-pointer text-[14px] font-medium">Advanced AI configuration</summary>
-        <div className="mt-3">
-        <Row label="Tool-choice prompt">{s.router_prompt}</Row>
-              <Row label="Tax search">
-                {s.retrieval.embedder} · {s.retrieval.vector_store}
-              </Row>
-              <Row label="“No match” below">similarity {s.retrieval.min_score.toFixed(3)}</Row>
-        </div>
-        </details>
+                <summary className="cursor-pointer text-[14px] font-medium">Advanced AI configuration</summary>
+                <div className="mt-3">
+                  <Row label="Tool-choice prompt">{s.router_prompt}</Row>
+                  <Row label="Tax search">
+                    {s.retrieval.embedder} · {s.retrieval.vector_store}
+                  </Row>
+                  <Row label="“No match” below">similarity {s.retrieval.min_score.toFixed(3)}</Row>
+                </div>
+              </details>
               <Row label="Category model">{s.classifier ? `${s.classifier.model.replaceAll("_", " ")} · review below ${percent(s.classifier.threshold)}` : "not trained"}</Row>
               {s.vision && (
                 <Row label="Receipt scanning">

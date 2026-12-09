@@ -15,7 +15,7 @@
   --material: rgba(229, 214, 199, 0.94);
   --ink: #392B24;
   --ink-2: #6B584B;
-  --ink-3: #78685D;
+  --ink-3: #6E5E53;
   --hairline: rgba(139, 99, 75, 0.12);
   --hairline-strong: rgba(139, 99, 75, 0.24);
   --accent: #79543D;
@@ -32,7 +32,7 @@
   --critical-soft: #F7E8E3;
   --series-1: #8B634B;
   --series-1-soft: #EADBCD;
-  --series-2: #C98070;
+  --series-2: #36587A;
   --series-3: #8EAD94;
   --series-4: #D5AB62;
   --series-5: #9B8BAE;
@@ -68,7 +68,7 @@
   --critical-soft: #4B302A;
   --series-1: #D6BFA9;
   --series-1-soft: #594336;
-  --series-2: #C98070;
+  --series-2: #7393BD;
   --series-3: #8EAD94;
   --series-4: #E6C486;
   --series-5: #B5A2C9;
@@ -244,23 +244,25 @@
 }
 
 
-/* Dashboard refinement v2 */
+/* Dashboard refinement v2: income and spending are amounts, not states, so they stay
+   neutral. Only a surplus (good) or a deficit (critical) gets a status colour. */
 .dashboard-metrics > .metric-income,
+.dashboard-metrics > .metric-spending {
+  background: var(--surface-2);
+}
+
 .dashboard-metrics > .metric-surplus {
   background: var(--good-soft);
 }
 
-.dashboard-metrics > .metric-spending,
 .dashboard-metrics > .metric-deficit {
   background: var(--critical-soft);
 }
 
-.metric-income .tracking-tight,
 .metric-surplus .tracking-tight {
   color: var(--good-ink);
 }
 
-.metric-spending .tracking-tight,
 .metric-deficit .tracking-tight {
   color: var(--critical-ink);
 }
@@ -272,7 +274,7 @@
 }
 
 .dashboard-metrics {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
 }
 
 * {

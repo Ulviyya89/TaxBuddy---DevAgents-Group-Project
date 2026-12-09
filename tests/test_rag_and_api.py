@@ -85,6 +85,12 @@ def test_ask_endpoint_returns_tool_reason_and_data(client):
     assert body["data"]["spending"] == "60.00"
 
 
+def test_ask_endpoint_limits_conversation_history(client):
+    turn = {"question": "How much did I spend?", "answer": "CAD 10.00."}
+    response = client.post("/agent/ask", json={"question": "And groceries?", "history": [turn] * 5})
+    assert response.status_code == 422
+
+
 def test_ask_endpoint_rejects_blank_questions_with_a_clear_message(client):
     response = client.post("/agent/ask", json={"question": "   "})
     assert response.status_code == 422

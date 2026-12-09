@@ -165,8 +165,8 @@ export function Dashboard() {
             )}
           </div>
           <div className="dashboard-metrics mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="metric-income"><ArrowDownLeft className="mb-3 size-6 text-good-ink" aria-hidden /><StatTile label="Income" value={cad(d.summary.income)} delta={delta(d.summary.income, d.previous.income, true, partial)} /></div>
-            <div className="metric-spending"><ArrowUpRight className="mb-3 size-6 text-critical-ink" aria-hidden /><StatTile
+            <div className="metric-income"><ArrowDownLeft className="mb-3 size-6 text-accent-ink" aria-hidden /><StatTile label="Income" value={cad(d.summary.income)} delta={delta(d.summary.income, d.previous.income, true, partial)} /></div>
+            <div className="metric-spending"><ArrowUpRight className="mb-3 size-6 text-accent-ink" aria-hidden /><StatTile
               label="Spending"
               value={cad(d.summary.spending)}
               delta={delta(d.summary.spending, d.previous.spending, false, partial)}

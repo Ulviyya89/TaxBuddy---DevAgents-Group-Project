@@ -32,7 +32,8 @@ and uses it on every CSV import.
 
 **LLM steps:** the router choosing a tool (`prompts/router.v*.md`) and the final
 explanation (`finance_answer.v1.md`, `tax_answer.v2.md`), plus reading a receipt photo
-(`receipt_extract.v1.md`, only with `VISION_MODEL`). Everything else, every
+(`receipt_extract.v1.md`, only with `VISION_MODEL`) and rewriting a follow-up question
+from the chat history (`question_rewrite.v1.md`, only when history is sent). Everything else, every
 figure included, is deterministic Python. **User approval point:** a category the model
 wasn't confident about is only a suggestion until the user confirms or corrects it in
 the review queue. A scanned receipt is only a draft until the user checks it and saves it.
