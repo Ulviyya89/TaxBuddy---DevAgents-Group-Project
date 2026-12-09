@@ -1,8 +1,9 @@
 // One transaction: confirm or correct its category, see why the model suggested it, or delete it.
 
-import { Sparkles, Trash2 } from "lucide-react";
+import { Check, Sparkles, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { CategoryIcon } from "./categoryIcons";
 import { Sheet } from "../../components/Sheet";
 import { Button, InlineError, Meter, Skeleton, cx } from "../../components/ui";
 import { api } from "../../lib/api";
@@ -85,6 +86,7 @@ export function TransactionSheet({
   return (
     <Sheet
       open
+      wide
       onClose={onClose}
       title={t.description}
       subtitle={`${longDate(t.date)} · ${t.account_name}`}
@@ -132,7 +134,7 @@ export function TransactionSheet({
       {t.category_source === "model" && (
         <section className="mt-4 rounded-[16px] bg-surface-2 p-4" aria-label="Why this category">
           <p className="flex items-center gap-1.5 text-[13px] font-semibold text-accent-ink">
-            <Sparkles className="size-4" aria-hidden /> Suggested by the category model
+            <Sparkles className="size-4" aria-hidden /> Buddy's suggestion
           </p>
           {why ? (
             <>
@@ -151,9 +153,11 @@ export function TransactionSheet({
               <div className="mt-2.5">
                 <Meter share={why.confidence} status={why.needs_review ? "warning" : "good"} label={`How sure: ${percent(why.confidence)}`} />
               </div>
+              <details className="mt-3 rounded-xl bg-surface p-3">
+                <summary className="cursor-pointer text-[13px] font-medium text-accent-ink">Why this category?</summary>
               {why.top_words.length > 0 && (
                 <p className="mt-3 text-[13px] text-ink-2">
-                  Words that led to this guess:{" "}
+                  Factors behind this suggestion:{" "}
                   {why.top_words.map((w) => (
                     <span key={w.word} className="mr-1 inline-block rounded-full bg-surface px-2 py-0.5 font-medium text-ink">
                       {w.word}
@@ -166,6 +170,7 @@ export function TransactionSheet({
                   Other possible categories: {why.alternatives.map((a) => `${a.category} (${percent(a.confidence)})`).join(", ")}.
                 </p>
               )}
+              </details>
             </>
           ) : whyFailed ? (
             <p className="mt-2 text-[13px] text-ink-2">Model explanation isn't available right now.</p>
@@ -177,9 +182,9 @@ export function TransactionSheet({
 
       <fieldset className="mt-5">
         <legend className="mb-2 text-[15px] font-medium">
-          {t.needs_review && t.category ? `Is this ${t.category}? If not, choose the right category.` : "Category"}
+          {t.needs_review && t.category ? `Is this ${t.category}? If not, choose the right category.` : "Choose a category"}
         </legend>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {categories.map((c) => (
             <button
               key={c}
@@ -187,18 +192,19 @@ export function TransactionSheet({
               aria-pressed={choice === c}
               onClick={() => setChoice(c)}
               className={cx(
-                "h-10 rounded-full px-4 text-[14px] font-medium transition",
-                choice === c ? "bg-accent text-white" : "bg-surface-2 text-ink hover:bg-surface-3",
+                "relative flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-xl border p-2 text-center text-[13px] font-medium transition",
+                choice === c ? "border-accent bg-accent-soft text-accent-ink" : "border-hairline bg-surface text-ink hover:bg-surface-2",
               )}
             >
-              {c}
+              <CategoryIcon category={c} />
+              <span>{c}</span>
+              {choice === c && <Check className="absolute top-2 right-2 size-4 text-accent-ink" aria-hidden />}
             </button>
           ))}
         </div>
       </fieldset>
       <p className="mt-3 text-[13px] text-ink-3">
-        Your choice replaces the guess for this transaction. Corrections are recorded so a future version of the model can
-        learn from them.
+        Choose the category that best describes this transaction. You can change it later.
       </p>
       <div className="mt-3">
         <InlineError message={error} />

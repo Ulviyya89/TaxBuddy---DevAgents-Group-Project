@@ -168,14 +168,14 @@ export const api = {
   markAlert: (id: number, read: boolean) => request<Alert>(`/alerts/${id}`, json("PATCH", { read })),
   runAlerts: () => request<Alert[]>("/alerts/run", { method: "POST" }),
 
-  ask: (question: string) => request<AgentResponse>("/agent/ask", json("POST", { question })),
-  askStream: async (question: string, onEvent: (event: AgentStreamEvent) => void): Promise<AgentResponse> => {
+  ask: (question: string, history: { question: string; answer: string }[] = []) => request<AgentResponse>("/agent/ask", json("POST", { question, history })),
+  askStream: async (question: string, onEvent: (event: AgentStreamEvent) => void, history: { question: string; answer: string }[] = []): Promise<AgentResponse> => {
     let response: Response;
     try {
       response = await fetch(`${BASE}/agent/ask/stream`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question }),
+        body: JSON.stringify({ question, history }),
       });
     } catch {
       throw new ApiError(errorMessage(null, 0), 0);
@@ -184,7 +184,7 @@ export const api = {
       const body = await response.json().catch(() => null);
       throw new ApiError(errorMessage(body, response.status), response.status);
     }
-    if (!response.body) return api.ask(question);
+    if (!response.body) return api.ask(question, history);
 
     const reader = response.body.getReader();
     const decoder = new TextDecoder();

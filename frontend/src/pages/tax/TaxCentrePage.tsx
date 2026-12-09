@@ -38,41 +38,39 @@ export default function TaxCentrePage() {
     }
   }, [params, setParams, ask]);
 
-  const latest = turns.at(-1);
+  const end = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    end.current?.scrollIntoView?.({ behavior: "smooth", block: "end" });
+  }, [turns]);
   return (
     <>
       <PageHeader
         title="Tax Learning Centre"
-        subtitle="Federal and Ontario tax basics, answered from official government pages, with every source linked."
-        actions={turns.length > 0 && <Button variant="secondary" size="sm" icon={<RotateCcw className="size-3.5" />} onClick={clear}>Clear</Button>}
+        subtitle="Understand Canadian and Ontario taxes with guidance from official government sources."
+        actions={turns.length > 0 && <Button variant="secondary" size="sm" icon={<RotateCcw className="size-3.5" />} disabled={busy} onClick={clear}>New chat</Button>}
       />
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="flex min-w-0 flex-col gap-5">
-          <Composer busy={busy} onAsk={ask} placeholder="Ask about T4, T2202, tuition, Ontario tax…" />
-          {latest ? (
-            <div className="flex flex-col gap-3" aria-live="polite">
-              <p className="text-[13px] font-medium text-ink-2">“{latest.question}”</p>
-              {latest.response ? (
-                <AnswerCard response={latest.response} model={status.data?.llm.model} sourceCount={sources.data?.length} />
-              ) : latest.error ? (
-                <p role="alert" className="rounded-[16px] bg-critical-soft px-4 py-3 text-[14px] text-critical-ink">{latest.error}</p>
-              ) : latest.progress ? (
-                <ProgressiveAnswerCard progress={latest.progress} model={status.data?.llm.model} sourceCount={sources.data?.length} />
-              ) : (
-                <Thinking />
-              )}
-              {turns.length > 1 && (
-                <details className="text-[13px] text-ink-2">
-                  <summary className="cursor-pointer">Earlier questions ({turns.length - 1})</summary>
-                  <ul className="mt-2 flex flex-col gap-1.5">
-                    {turns.slice(0, -1).reverse().map((t, i) => (
-                      <li key={i}>
-                        <button className="text-left text-accent-ink hover:underline" onClick={() => ask(t.question)}>{t.question}</button>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              )}
+      <div className="grid min-w-0 gap-6 2xl:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="flex min-h-[70dvh] min-w-0 flex-col gap-5">
+          {turns.length > 0 ? (
+            <div className="flex min-w-0 flex-col gap-6" aria-live="polite">
+              {turns.map((turn, i) => (
+                <div key={i} className="flex min-w-0 flex-col gap-3">
+                  <p className="ml-auto max-w-[85%] break-words rounded-[20px] rounded-br-md bg-accent px-4 py-3 text-[15px] text-white">
+                    {turn.question}
+                  </p>
+                  
+                  {turn.response ? (
+                    <AnswerCard response={turn.response} model={status.data?.llm.model} sourceCount={sources.data?.length} />
+                  ) : turn.error ? (
+                    <p role="alert" className="rounded-xl bg-critical-soft p-4 text-critical-ink">{turn.error}</p>
+                  ) : turn.progress ? (
+                    <ProgressiveAnswerCard progress={turn.progress} model={status.data?.llm.model} sourceCount={sources.data?.length} />
+                  ) : (
+                    <Thinking />
+                  )}
+                </div>
+              ))}
             </div>
           ) : (
             <div>
@@ -91,13 +89,17 @@ export default function TaxCentrePage() {
               </ul>
             </div>
           )}
+          <div className="sticky bottom-0 z-10 mt-auto bg-bg/95 py-3 backdrop-blur">
+            <Composer busy={busy} onAsk={ask} placeholder="Ask Buddy a tax question or follow-up..." />
+          </div>
+          <div ref={end} className="h-px" />
           <p className="text-[13px] text-ink-3">
             TaxBuddy teaches; it doesn't file taxes or give professional advice. If no official page answers your
             question, it says so instead of guessing.
           </p>
         </div>
 
-        <Card title="Official sources" subtitle="The only pages answers can come from" className="h-fit">
+        <Card title="Official sources" subtitle="Trusted government resources" className="h-fit min-w-0">
           {sources.error ? (
             <ErrorState message={sources.error} onRetry={sources.reload} />
           ) : sources.data ? (
@@ -106,7 +108,7 @@ export default function TaxCentrePage() {
                 <li key={s.id}>
                   <a href={s.url} target="_blank" rel="noreferrer" className="group flex items-start gap-2 py-2.5">
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[13px] font-medium group-hover:text-accent-ink">{s.title}</span>
+                      <span className="block text-[13px] font-medium group-hover:text-accent-ink">{s.title.replaceAll("â€“", "–").replaceAll("â€”", "—")}</span>
                       <Pill className="mt-1">{s.publisher}</Pill>
                     </span>
                     <ExternalLink className="mt-0.5 size-3.5 shrink-0 text-ink-3" aria-hidden />

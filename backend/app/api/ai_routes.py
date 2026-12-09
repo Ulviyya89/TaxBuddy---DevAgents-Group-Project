@@ -36,7 +36,14 @@ router = APIRouter()
 log = logging.getLogger(__name__)
 
 
+class ConversationTurn(BaseModel):
+    question: str = Field(max_length=1000)
+    answer: str = Field(max_length=1500)
+
+
 class AskRequest(BaseModel):
+    history: list[ConversationTurn] = Field(default_factory=list, max_length=4)
+
     question: str = Field(min_length=1, max_length=1000, examples=["What is a T2202?"])
 
     @field_validator("question")
@@ -77,7 +84,7 @@ def ask(
     The response shows the tool called, why, the computed data and any sources.
     """
     started = time.perf_counter()
-    response = agent.ask(request.question)
+    response = agent.ask(request.question, [t.model_dump() for t in request.history]) if request.history else agent.ask(request.question)
     _log_response(session, response, started)
     return response
 
@@ -89,7 +96,9 @@ def ask_stream(request: AskRequest, agent: Agent = Depends(get_agent)) -> Stream
     started = time.perf_counter()
 
     def events() -> Iterator[str]:
-        for event in agent._ask_events(request.question):
+        history = [t.model_dump() for t in request.history]
+        stream = agent._ask_events(request.question, history) if history else agent._ask_events(request.question)
+        for event in stream:
             if event["type"] == "done":
                 response: AgentResponse = event["response"]
                 with get_sessionmaker()() as session:

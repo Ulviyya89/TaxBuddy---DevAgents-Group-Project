@@ -96,7 +96,7 @@ export function Button({
       type="button"
       disabled={disabled || loading}
       className={cx(
-        "inline-flex select-none items-center justify-center gap-1.5 rounded-full font-medium transition",
+        "inline-flex select-none items-center justify-center gap-1.5 rounded-xl font-medium transition",
         "disabled:cursor-not-allowed disabled:opacity-45",
         size === "sm" && "h-10 px-4 text-[14px]",
         size === "md" && "h-10 px-4 text-[15px]",
@@ -115,7 +115,7 @@ export function Button({
 // --- form fields --------------------------------------------------------------------------
 
 const FIELD_BASE =
-  "rounded-[10px] border border-hairline-strong bg-surface px-3 text-[15px] text-ink outline-none transition " +
+  "min-w-0 rounded-xl border border-hairline-strong bg-surface px-3 text-[15px] text-ink outline-none transition " +
   "placeholder:text-ink-3 focus:border-accent focus:ring-4 focus:ring-accent-soft";
 const FIELD = `h-10 ${FIELD_BASE}`;
 
@@ -166,7 +166,7 @@ export function Select({
   ...rest
 }: SelectHTMLAttributes<HTMLSelectElement> & { compact?: boolean }) {
   return (
-    <span className={cx("relative inline-flex", !hasWidth(className) && "w-full")}>
+    <span className={cx("relative inline-flex min-w-0 max-w-full", !hasWidth(className) && "w-full")}>
       <select className={cx(FIELD_BASE, compact ? "h-9" : "h-10", "w-full appearance-none bg-none pr-9", className)} {...rest}>
         {children}
       </select>

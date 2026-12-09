@@ -14,7 +14,7 @@ function categoryHint(draft: ReceiptDraft): string | undefined {
   if (!draft.category || draft.confidence === null) return undefined;
   const sure = `${percent(draft.confidence)} sure`;
   return draft.needs_review
-    ? `Is it ${draft.category}? The classifier is only ${sure}, so please choose.`
+    ? `Suggested: ${draft.category} (${sure}). Please confirm or correct.`
     : `Suggested from the store name (${sure}).`;
 }
 
@@ -102,10 +102,10 @@ export function ReceiptSheet({
     <Sheet
       open={open}
       onClose={close}
-      title={draft ? "Check the receipt" : "Scan a receipt"}
+      title={draft ? "Review your receipt" : "Scan a receipt"}
       subtitle={
         draft
-          ? `Read by ${draft.model}. Fix anything it got wrong before saving.`
+          ? "Review your receipt details before saving."
           : "Your photo is read to fill in the store, date and total, and isn't stored. Synthetic receipts only."
       }
       footer={
@@ -169,7 +169,7 @@ export function ReceiptSheet({
         ) : !visionEnabled ? (
           <p className="rounded-[12px] bg-surface-2 px-3.5 py-3 text-[14px] text-ink-2">
             Receipt scanning isn't turned on for this setup yet. You can still import bank CSVs anytime, or check{" "}
-            <strong className="font-medium text-ink">Settings</strong> to see how AI models are configured.
+            <strong className="font-medium text-ink">Settings</strong> for receipt scanning availability.
           </p>
         ) : (
           <p className="text-[14px] text-ink-2">

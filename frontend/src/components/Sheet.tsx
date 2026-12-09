@@ -55,7 +55,7 @@ export function Sheet({
       className={`m-auto w-[calc(100%-24px)] ${wide ? "max-w-2xl" : "max-w-lg"} rounded-[22px] bg-surface p-0 text-ink shadow-lift backdrop:bg-black/30 backdrop:backdrop-blur-sm open:enter`}
     >
       {open && (
-        <div className="flex max-h-[85dvh] flex-col">
+        <div className="flex max-h-[90dvh] flex-col">
           <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-3">
             <div>
               <h2 id={titleId} className="text-[20px] font-semibold tracking-tight">
@@ -71,8 +71,8 @@ export function Sheet({
               <X className="size-4" aria-hidden />
             </button>
           </div>
-          <div className="overflow-y-auto px-6 pb-6">{children}</div>
-          {footer && <div className="flex justify-end gap-2 border-t border-hairline px-6 py-4">{footer}</div>}
+          <div className="min-h-0 overflow-y-auto overscroll-contain px-4 pb-5 sm:px-6">{children}</div>
+          {footer && <div className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-hairline px-6 py-4">{footer}</div>}
         </div>
       )}
     </dialog>

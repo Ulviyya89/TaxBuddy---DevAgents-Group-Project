@@ -20,7 +20,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-4 border-t border-hairline py-3 first:border-t-0 first:pt-0">
       <span className="text-[14px] text-ink-2">{label}</span>
-      <span className="text-right text-[14px] font-medium">{children}</span>
+      <span className="min-w-0 break-words text-right text-[14px] font-medium">{children}</span>
     </div>
   );
 }
@@ -204,7 +204,7 @@ export default function Settings() {
           />
         </Card>
 
-        <Card title={<span className="flex items-center gap-2"><Cpu className="size-4 text-accent-ink" />How the AI is set up</span>} subtitle="Live from the server">
+        <Card title={<span className="flex items-center gap-2"><Cpu className="size-4 text-accent-ink" />AI and service status</span>} subtitle="Manage your connected AI features">
           {status.error ? (
             <ErrorState message={status.error} onRetry={status.reload} />
           ) : !s ? (
@@ -215,11 +215,16 @@ export default function Settings() {
                 {s.llm.model}{" "}
                 <StatusPill status={s.llm.reachable ? "good" : "critical"}>{s.llm.reachable ? "Running" : "Not reachable"}</StatusPill>
               </Row>
-              <Row label="Tool-choice prompt">{s.router_prompt}</Row>
+              <details className="my-3 rounded-xl bg-surface-2 p-3">
+        <summary className="cursor-pointer text-[14px] font-medium">Advanced AI configuration</summary>
+        <div className="mt-3">
+        <Row label="Tool-choice prompt">{s.router_prompt}</Row>
               <Row label="Tax search">
                 {s.retrieval.embedder} · {s.retrieval.vector_store}
               </Row>
               <Row label="“No match” below">similarity {s.retrieval.min_score.toFixed(3)}</Row>
+        </div>
+        </details>
               <Row label="Category model">{s.classifier ? `${s.classifier.model.replaceAll("_", " ")} · review below ${percent(s.classifier.threshold)}` : "not trained"}</Row>
               {s.vision && (
                 <Row label="Receipt scanning">
@@ -261,8 +266,13 @@ export default function Settings() {
           <InlineError message={error} />
         </Card>
 
-        <Card className="lg:col-span-2" title="About the category model" subtitle="From the latest training run (ml/train.py)">
-          <ModelCardSection />
+        <Card className="lg:col-span-2" title="AI accuracy and transparency" subtitle="Understand the strengths and limitations of automatic categorization">
+          <details className="rounded-xl bg-surface-2 p-4">
+            <summary className="cursor-pointer text-[14px] font-semibold">View model performance and technical details</summary>
+            <div className="mt-5">
+              <ModelCardSection />
+            </div>
+          </details>
         </Card>
       </div>
 

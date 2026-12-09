@@ -69,10 +69,10 @@ export function Onboarding() {
             "radial-gradient(60% 50% at 20% 10%, var(--accent-soft), transparent 70%), radial-gradient(50% 40% at 90% 90%, color-mix(in srgb, var(--series-3) 14%, transparent), transparent 70%)",
         }}
       />
-      <main className="enter relative w-full max-w-[560px] rounded-[28px] bg-surface p-8 shadow-lift sm:p-10">
+      <main className="enter relative w-full max-w-[640px] rounded-[28px] border border-hairline bg-surface p-8 shadow-lift sm:p-10">
         {step === "welcome" ? (
           <>
-            <img src="/favicon.svg" alt="" className="size-14 rounded-[16px] shadow-card" />
+            <img src="/favicon.svg" alt="" className="size-20 rounded-[20px] shadow-card" />
             <h1 className="mt-6 text-[clamp(30px,5vw,40px)] leading-[1.08] font-bold tracking-[-0.03em]">
               Your money and your taxes, made clear.
             </h1>
@@ -107,10 +107,10 @@ export function Onboarding() {
             <InlineError message={error} />
             <div className="mt-8 flex flex-col gap-2.5 sm:flex-row">
               <Button size="lg" className="flex-1" loading={busy === "demo"} icon={<Sparkles className="size-4" />} onClick={useDemo}>
-                Explore with demo data
+                Explore demo data
               </Button>
               <Button size="lg" variant="secondary" className="flex-1" disabled={busy !== null} onClick={() => setStep("setup")}>
-                Set up my own
+                Set up my account
               </Button>
             </div>
           </>
