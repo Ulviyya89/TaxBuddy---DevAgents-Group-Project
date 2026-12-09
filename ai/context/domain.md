@@ -8,7 +8,7 @@
 
 | Term | Meaning | In code |
 | --- | --- | --- |
-| Profile | One (synthetic) user and their settings. The app has a single profile (id 1, no login). Settings → Delete all data starts it fresh. | `Profile` (`backend/app/db/models.py`), `PROFILE_ID`, `get_profile` (`db/source.py`) |
+| Profile | One (synthetic) person's settings and data, owned by one user account. Settings → Delete all data starts it fresh and keeps the account. | `Profile` (`backend/app/db/models.py`), `PROFILE_ID`, `get_profile` (`db/source.py`) |
 | Account | A chequing, savings, GIC or credit holding with a balance. Transactions are imported into an account. | `Account`, `kind` (`db/models.py`). UI `AccountsPage` |
 | Transaction | One dated money movement from an imported CSV row: date, description, amount (CAD), category. | Stored: `TransactionRecord` (table `transactions`, `amount_cents`). Engine: `Transaction` (`finance/models.py`), signed, negative = money out. `to_transaction` converts |
 | Category | The spending/income label on a transaction (e.g. Groceries, Transport). Predicted by the model, confirmed or corrected by the user. | `CATEGORIES` (`backend/app/categories.py`). `category_source` = import / model / user. `UNCATEGORIZED` |

@@ -1,5 +1,5 @@
 <!-- Template for a new agent skill. Copy to .claude/skills/<skill-name>/SKILL.md.
-The frontmatter `description` is the ONLY part loaded until the skill triggers.
+The frontmatter `description` is the only part loaded until the skill triggers.
 It must say what the skill does and when to use it, in the words a task would use. -->
 
 ---

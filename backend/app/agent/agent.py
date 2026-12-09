@@ -76,9 +76,7 @@ def _decimals_in(value: Any) -> set[Decimal]:
     return found
 
 
-def unsupported_amounts(answer: str, data: dict[str, Any]) -> set[Decimal]:
-    """Money amounts in ``answer`` that don't appear in the computed ``data``."""
-    allowed = _decimals_in(data)
+def _stated_amounts(answer: str) -> set[Decimal]:
     stated: set[Decimal] = set()
     for match in _MONEY.finditer(answer):
         raw = (match.group(1) or match.group(2) or match.group(3)).replace(",", "")
@@ -87,7 +85,12 @@ def unsupported_amounts(answer: str, data: dict[str, Any]) -> set[Decimal]:
         except InvalidOperation:
             amount = Decimal(raw)
         stated.add(amount)
-    return stated - allowed
+    return stated
+
+
+def unsupported_amounts(answer: str, data: dict[str, Any]) -> set[Decimal]:
+    """Money amounts in ``answer`` that don't appear in the computed ``data``."""
+    return _stated_amounts(answer) - _decimals_in(data)
 
 
 class Agent:
@@ -222,9 +225,18 @@ class Agent:
         except LLMError:
             answer = ""
         bad = unsupported_amounts(answer, result.data) if answer else set()
-        if not answer or bad:
+        missing_total = False
+        if answer and result.data.get("matched_categories") and "spending" in result.data:
+            try:
+                expected_total = abs(Decimal(str(result.data["spending"]))).quantize(Decimal("0.01"))
+                missing_total = expected_total not in _stated_amounts(answer)
+            except (InvalidOperation, ValueError):
+                pass
+        if not answer or bad or missing_total:
             if bad:
                 log.warning("finance answer stated amounts not in data: %s", sorted(bad))
+            elif missing_total:
+                log.warning("finance answer omitted combined total %s", result.data.get("spending"))
             return self._response(question, "answered", result.summary, call, "template", data=result.data)
         return self._response(question, "answered", answer, call, "llm", data=result.data)
 

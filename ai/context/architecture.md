@@ -55,8 +55,8 @@ the review queue. A scanned receipt is only a draft until the user checks it and
 | Component | Path | Responsibility | Talks to |
 | --- | --- | --- | --- |
 | Frontend | `frontend/src/` (`pages/`, `components/`, `lib/api.ts`) | Onboarding, dashboard, transactions (import, review, correct), accounts, paycheques, savings & goals, Ask Buddy, Tax Learning Centre, settings (model card, live AI status) | API |
-| API | `backend/app/main.py`. Routers in `backend/app/api/*_routes.py`. Pydantic schemas in `api/schemas.py` | 41 endpoints plus `/health`. Validation with clear messages. Generic 500 handler that logs | DB, engine, agent, classifier |
-| Database | `backend/app/db/` (`models.py`, `database.py`, `source.py`, `demo.py`) | SQLAlchemy 2 models: profile, accounts, import batches, transactions, category corrections, paycheques, goals, budgets, alerts, agent logs. Money in integer cents. `create_all` at startup (no migrations) | PostgreSQL, SQLite in tests |
+| API | `backend/app/main.py`. Routers in `backend/app/api/*_routes.py`. Pydantic schemas in `api/schemas.py` | 45 endpoints plus `/health`, every personal-data route behind a sign-in (`app/auth/`, ADR-0005). Validation with clear messages. Generic 500 handler that logs | DB, engine, agent, classifier |
+| Database | `backend/app/db/` (`models.py`, `database.py`, `source.py`, `demo.py`) | SQLAlchemy 2 models: users and sessions, profile, accounts, import batches, transactions, category corrections, paycheques, goals, budgets, alerts, agent logs. Money in integer cents. `create_all` at startup (no migrations) | PostgreSQL, SQLite in tests |
 | CSV import | `backend/app/imports/csv_import.py` | Header aliases, date-format detection, money parsing, per-row errors, SHA-256 fingerprints for duplicates, categorize each row | DB, classifier |
 | Receipt scan | `backend/app/imports/receipt.py`, `POST /transactions/receipt` and `POST /transactions` | Vision model (`VISION_MODEL`) reads date, store and total. Python checks them (file type by bytes, total 0 to 99,999.99, no future date). Returns a draft, never saves. The user saves it | Vision LLM, classifier, DB |
 | Financial calculation engine | `backend/app/finance/` | Spending summaries, transfer detection, recurring payments, savings suggestions. The only source of numbers. Reads a `TransactionSource` (the DB in the app, CSV in evaluation) | n/a |
@@ -80,6 +80,8 @@ the review queue. A scanned receipt is only a draft until the user checks it and
 ## Invariants
 
 - Only synthetic personal and financial data, anywhere: fixtures, seeds, screenshots, logs.
+- A signed-in user reads and changes only their own profile's rows. Another user's row
+  answers 404. Ask Buddy and the alerts job see one profile's transactions at a time.
 - Numbers shown to the user (totals, deductions, savings) are computed by Python.
   The LLM explains them and never calculates or alters them. The agent's guard
   replaces an explanation whose figures don't match the tool's output.

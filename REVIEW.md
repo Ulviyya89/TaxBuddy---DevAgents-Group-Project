@@ -19,7 +19,6 @@ Report at most five Nits per review.
 ## Do not report
 
 - Anything `./scripts/lint` or `./scripts/format` already enforces
-- Template placeholders marked `TODO` in `ai/context/` and `AGENTS.md`
 
 ## Always check
 

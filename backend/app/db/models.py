@@ -1,6 +1,7 @@
 """TaxBuddy's database schema (SQLAlchemy 2 ORM).
 
-One profile per installation (no login). Money columns are stored as integer cents
+Each user account owns one profile, and every row of personal data belongs to a
+profile. Money columns are stored as integer cents
 (``*_cents``) and read back as ``Decimal`` CAD, so PostgreSQL and SQLite behave the same.
 Document chunks for the Tax Learning Centre live in a pgvector table managed by
 ``app.rag.store.PgVectorStore``, not here.
@@ -62,6 +63,37 @@ class Profile(Base):
     province: Mapped[str] = mapped_column(String(2), default="ON")
     onboarded: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class User(Base):
+    """A person who signs in with an email and password. Owns exactly one profile."""
+
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    email: Mapped[str] = mapped_column(String(254), unique=True)  # stored lower-cased
+    password_hash: Mapped[str] = mapped_column(String(200))  # see app.auth.passwords
+    profile_id: Mapped[int] = mapped_column(
+        ForeignKey("profiles.id", ondelete="CASCADE"), unique=True, index=True
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    profile: Mapped[Profile] = relationship()
+
+
+class AuthSession(Base):
+    """A signed-in browser. Only the SHA-256 of the cookie's token is stored, so a copy of
+    the database can't be used to sign in."""
+
+    __tablename__ = "auth_sessions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    user: Mapped[User] = relationship()
 
 
 class Account(Base):
@@ -207,6 +239,9 @@ class AgentLog(Base):
     __tablename__ = "agent_logs"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    profile_id: Mapped[int | None] = mapped_column(
+        ForeignKey("profiles.id", ondelete="CASCADE"), nullable=True, index=True
+    )
     question: Mapped[str] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(12))
     tool: Mapped[str | None] = mapped_column(String(40), nullable=True)

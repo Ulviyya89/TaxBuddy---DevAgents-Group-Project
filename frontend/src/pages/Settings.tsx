@@ -1,6 +1,6 @@
-// Profile, appearance, how the AI works (model card, live status) and data reset.
+// Account and profile, appearance, how the AI works (model card, live status) and data reset.
 
-import { Cpu, Database, RotateCcw, Sparkles } from "lucide-react";
+import { Cpu, Database, LogOut, RotateCcw, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
@@ -10,11 +10,10 @@ import { useToast } from "../components/Toast";
 import { Button, Card, ErrorState, Field, InlineError, PageHeader, SegmentedControl, Skeleton, StatusPill, TextInput } from "../components/ui";
 import { api } from "../lib/api";
 import { percent } from "../lib/format";
-import { useShell } from "../lib/shell";
+import { clearStoredConversations, useShell } from "../lib/shell";
 import type { ThemeChoice } from "../lib/theme";
 import { setTheme, storedTheme } from "../lib/theme";
 import { useApi } from "../lib/useApi";
-import { clearStoredConversations } from "./ask/AskBuddyPage";
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -128,7 +127,7 @@ function ModelCardSection() {
 }
 
 export default function Settings() {
-  const { profile, setProfile, refreshBadges } = useShell();
+  const { email, profile, setProfile, refreshBadges } = useShell();
   const toast = useToast();
   const navigate = useNavigate();
   const [name, setName] = useState(profile.display_name);
@@ -146,6 +145,18 @@ export default function Settings() {
     } catch (err) {
       toast(err instanceof Error ? err.message : String(err), "error");
     } finally {
+      setBusy(null);
+    }
+  }
+
+  async function signOut() {
+    setBusy("signout");
+    try {
+      await api.signOut();
+      clearStoredConversations();
+      navigate("/login", { replace: true });
+    } catch (err) {
+      toast(err instanceof Error ? err.message : String(err), "error");
       setBusy(null);
     }
   }
@@ -186,6 +197,20 @@ export default function Settings() {
             </Button>
           </div>
           <p className="mt-3 text-[13px] text-ink-3">Province: Ontario. Federal and Ontario tax guidance only.</p>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4">
+            <p className="min-w-0 flex-1 truncate text-[14px] text-ink-2" title={email}>
+              Signed in as <span className="font-medium text-ink">{email}</span>
+            </p>
+            <Button
+              variant="secondary"
+              className="shrink-0 whitespace-nowrap"
+              icon={<LogOut className="size-4" />}
+              loading={busy === "signout"}
+              onClick={signOut}
+            >
+              Sign out
+            </Button>
+          </div>
         </Card>
 
         <Card title="Appearance">
@@ -234,7 +259,7 @@ export default function Settings() {
                   )}
                 </Row>
               )}
-              <Row label="Questions answered">{s.questions_answered}</Row>
+              <Row label="Questions answered (all accounts)">{s.questions_answered}</Row>
               {!s.llm.reachable && (
                 <p className="mt-3 rounded-[10px] bg-warning-soft px-3 py-2 text-[13px]">
                   Start the model with <code className="font-mono">ollama serve</code> and{" "}
@@ -275,7 +300,7 @@ export default function Settings() {
         open={confirmReset}
         onClose={() => setConfirmReset(false)}
         title="Delete all data?"
-        subtitle="Accounts, transactions, paycheques, goals, budgets and alerts will be removed. This can't be undone."
+        subtitle="Accounts, transactions, paycheques, goals, budgets, alerts and your Ask Buddy history will be removed. This can't be undone. You stay signed in."
         footer={
           <>
             <Button variant="secondary" onClick={() => setConfirmReset(false)}>

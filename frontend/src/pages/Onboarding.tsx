@@ -1,13 +1,13 @@
 // First run: explore with the synthetic demo profile, or set up a name and a first account.
 
-import { ArrowLeft, ArrowRight, GraduationCap, LineChart, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, GraduationCap, LineChart, LogOut, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
 import type { FormEvent, ReactNode } from "react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
 import { Button, Field, InlineError, Select, TextInput } from "../components/ui";
 import { api } from "../lib/api";
-import { useShell } from "../lib/shell";
+import { clearStoredConversations, useShell } from "../lib/shell";
 import type { AccountKind } from "../lib/types";
 
 function Feature({ icon, title, text }: { icon: ReactNode; title: string; text: string }) {
@@ -24,12 +24,25 @@ function Feature({ icon, title, text }: { icon: ReactNode; title: string; text: 
 
 export function Onboarding() {
   const navigate = useNavigate();
-  const { setProfile, refreshBadges } = useShell();
+  const { email, setProfile, refreshBadges } = useShell();
   const [step, setStep] = useState<"welcome" | "setup">("welcome");
-  const [busy, setBusy] = useState<"demo" | "setup" | null>(null);
+  const [busy, setBusy] = useState<"demo" | "setup" | "signout" | null>(null);
   const [error, setError] = useState<string>();
   const [name, setName] = useState("");
   const [account, setAccount] = useState({ name: "Chequing", kind: "chequing" as AccountKind, balance: "" });
+
+  async function signOut() {
+    setBusy("signout");
+    setError(undefined);
+    try {
+      await api.signOut();
+      clearStoredConversations();
+      navigate("/login", { replace: true });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+      setBusy(null);
+    }
+  }
 
   async function useDemo() {
     setBusy("demo");
@@ -165,6 +178,20 @@ export function Onboarding() {
             </Button>
           </form>
         )}
+        <div className="mt-6 flex items-center justify-between gap-3 border-t border-hairline pt-4 text-[13px] text-ink-2">
+          <span className="min-w-0 truncate">
+            Signed in as <span className="font-medium text-ink">{email}</span>
+          </span>
+          <button
+            type="button"
+            disabled={busy !== null}
+            onClick={signOut}
+            className="inline-flex shrink-0 items-center gap-1.5 font-medium text-accent-ink hover:underline disabled:opacity-45"
+          >
+            <LogOut className="size-3.5" aria-hidden />
+            Sign out
+          </button>
+        </div>
       </main>
     </div>
   );

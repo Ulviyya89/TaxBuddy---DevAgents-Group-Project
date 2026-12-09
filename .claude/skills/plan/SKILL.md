@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 Plan how to implement: **$ARGUMENTS**
 
-Do NOT write code yet. Instead produce a short plan:
+Don't write code yet. Produce a short plan:
 
 1. **Goal**: restate the task in one sentence, plus a "Done means: …" line with
    observable finish criteria.

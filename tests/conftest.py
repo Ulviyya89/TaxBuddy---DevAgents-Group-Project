@@ -126,12 +126,40 @@ def db_session():
         yield session
 
 
+TEST_PASSWORD = "correct horse battery"
+
+
+def sign_up(client, email: str = "alex@example.com", password: str = TEST_PASSWORD):
+    """Create an account through the API; the client keeps its session cookie."""
+    response = client.post("/auth/register", json={"email": email, "password": password})
+    assert response.status_code == 201, response.text
+    return response
+
+
 @pytest.fixture
-def api():
-    """A client for the real app on the test database (no LLM needed for these routes)."""
+def anonymous_api():
+    """A client for the real app on the test database, signed in as nobody."""
     from fastapi.testclient import TestClient
 
     from app.main import app
 
     with TestClient(app) as client:
         yield client
+
+
+@pytest.fixture
+def api(anonymous_api):
+    """A client signed in as a fresh test user (no LLM needed for these routes)."""
+    sign_up(anonymous_api)
+    return anonymous_api
+
+
+@pytest.fixture
+def profile(db_session):
+    """A stored profile for tests that work below the API."""
+    from app.db.models import Profile
+
+    stored = Profile(display_name="Alex")
+    db_session.add(stored)
+    db_session.commit()
+    return stored

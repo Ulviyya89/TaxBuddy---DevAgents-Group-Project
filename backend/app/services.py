@@ -1,6 +1,6 @@
 """Build the shared services (transactions, classifier, retriever, agent) from settings.
 
-* ``DATABASE_URL`` — see ``app.db.database``; transactions are read from it.
+* ``DATABASE_URL`` — see ``app.db.database``; transactions are read from it, one profile at a time.
 * ``VECTOR_STORE`` — ``pgvector`` (default when the database is PostgreSQL) or ``memory``.
 * ``EMBEDDER`` — ``sentence-transformers`` (default) or ``hashing`` (no download; tests).
 * ``RETRIEVAL_MIN_SCORE`` — overrides the no-match threshold for the chosen embedder.
@@ -16,13 +16,17 @@ import os
 from functools import lru_cache
 from pathlib import Path
 
+from fastapi import Depends
+
 from app.agent.agent import Agent
 from app.agent.tools import build_tools
+from app.auth import current_profile
 from app.db.database import database_url, get_engine, get_sessionmaker, is_postgres
+from app.db.models import Profile
 from app.db.source import DbTransactionSource
 from app.finance import TransactionSource
 from app.imports.csv_import import Categorizer, NoCategorizer
-from app.llm.client import VisionClient, client_from_env, vision_client_from_env
+from app.llm.client import LLMClient, VisionClient, client_from_env, vision_client_from_env
 from app.ml.classifier import CategoryClassifier
 from app.rag.documents import chunk_document, load_documents
 from app.rag.embeddings import Embedder, HashingEmbedder, SentenceTransformerEmbedder
@@ -84,9 +88,9 @@ def vector_store_kind() -> str:
     return os.getenv("VECTOR_STORE", default)
 
 
-@lru_cache(maxsize=1)
-def get_transaction_source() -> TransactionSource:
-    return DbTransactionSource(get_sessionmaker())
+def get_transaction_source(profile: Profile = Depends(current_profile)) -> TransactionSource:
+    """FastAPI dependency: the signed-in profile's transactions (401 without a session)."""
+    return DbTransactionSource(get_sessionmaker(), profile.id)
 
 
 @lru_cache(maxsize=1)
@@ -118,6 +122,12 @@ def get_retriever() -> Retriever:
 
 
 @lru_cache(maxsize=1)
-def get_agent() -> Agent:
-    tools = build_tools(get_transaction_source(), get_retriever())
-    return Agent(client_from_env(), tools, router_prompt=os.getenv("ROUTER_PROMPT", "router.v3"))
+def get_llm_client() -> LLMClient:
+    return client_from_env()
+
+
+def get_agent(source: TransactionSource = Depends(get_transaction_source)) -> Agent:
+    """FastAPI dependency: an agent whose tools see only the signed-in profile's
+    transactions. The LLM client and retriever are shared."""
+    tools = build_tools(source, get_retriever())
+    return Agent(get_llm_client(), tools, router_prompt=os.getenv("ROUTER_PROMPT", "router.v3"))

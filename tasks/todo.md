@@ -7,6 +7,68 @@ workbench, not an archive.
 
 ## Current task
 
+## User accounts and a login page: 2026-12-08
+
+**Goal:** people sign up and sign in with an email and password, and each person sees
+only their own profile and data. Done means: every data endpoint answers 401 without a
+session, a second user can't read, change or delete the first user's rows (404), Ask
+Buddy and the alerts job use only the signed-in user's transactions, the login and
+sign-up screens work in the browser, and `./scripts/lint`, `./scripts/test` and
+`./scripts/build` pass.
+
+User chose: real accounts (not a shared password), built on `nhat/analytics-ai` for Nhat
+to commit. Login is UI and onboarding work that the README table gives to Divine.
+
+**Design**
+- New tables only (`users`, `auth_sessions`), so `create_all` adds them and no local
+  database reset is needed. One user owns one profile. The old profile 1 keeps its
+  data but has no owner: sign up and load the demo data again.
+- Passwords hashed with the standard library's `hashlib.scrypt` and a random salt, so
+  no new dependency. 8 to 128 characters. Emails stored lower-cased.
+- Server-side sessions: a random token in an HttpOnly, SameSite=Lax cookie, only its
+  SHA-256 kept in the database, 14 days. Logout deletes the row. `COOKIE_SECURE=true`
+  for HTTPS hosting. The frontend calls `/api` through the Vite proxy (same origin), so
+  no CORS change.
+- Login failures get one message ("Email or password is incorrect") and a small
+  in-memory limit: 5 failures per email in 15 minutes, then 429.
+- `current_profile` dependency replaces `get_profile` and `PROFILE_ID`. Public routes:
+  `/health`, `/status`, `/tax/sources`, `/ml/model`, the confusion matrix and `/auth/*`.
+- `agent_logs` stays unscoped (team evaluation data, no endpoint shows questions).
+
+**Steps**
+- [x] Backend auth: models, `app/auth/` (hashing, sessions, `current_profile`),
+  `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`
+  → verify: `tests/test_auth.py`
+- [x] Scope every query to the signed-in profile (transactions, accounts, paycheques,
+  goals, budgets, alerts, imports, dashboard, analytics, demo seed and reset)
+  → verify: 401 for 14 data routes, a second user gets 404 on 9 kinds of change
+- [x] Per-user transaction source and agent, alerts job loops over every profile
+  → verify: Ask Buddy returns CAD 50.00 for one user and 0.00 for the other
+- [x] Existing tests: the `api` fixture signs in a test user, assertions unchanged
+- [x] Frontend: `/login` and `/signup`, session gate, 401 returns to sign-in, Sign out in
+  Settings that clears saved chats → verify: 6 new Vitest tests
+- [x] Docs: README, `backend/AGENTS.md`, `frontend/AGENTS.md`, `ai/context/`, `.env.example`,
+  ADR-0005, AI_USE.md → verify: no semicolons, em or en dashes
+- [ ] Browser check with screenshots: not done, no browser tool in this session
+
+**Found while building:** "Delete all data" and "Load demo profile" deleted every
+user's transactions and Ask Buddy logs, and alert keys were unique across all users so
+one user's alert could block another's. Both fixed and tested.
+
+**Review**
+- Needs from you: reset your local database once (`docker compose down -v`), because
+  `agent_logs` gained a `profile_id` column. Team agreement on ADR-0005. Ulviyya may want
+  QA steps for sign-in in `TEST_CHECKLIST.md` (her document, not edited).
+- What changed: `backend/app/auth/`, `api/auth_routes.py`, `users` and `auth_sessions`
+  tables, every route scoped by profile, `pages/auth/AuthPage.tsx`, the session gate in
+  `App.tsx`, Sign out in Settings.
+- Verified: `./scripts/test` 171 pytest passed + 1 skipped, 45 Vitest. `./scripts/lint`
+  and `./scripts/build` exit 0. A live API on a throwaway SQLite database: 401 without a
+  session, HttpOnly cookie, demo data for user A, user B sees nothing and gets 404 deleting
+  A's row, sign-out ends the session, the sixth wrong attempt gets 429, scrypt hashes stored.
+- Not verified: the screens in a real browser (no browser tool here), PostgreSQL with the
+  new tables (pytest and the live run used SQLite), CI on GitHub.
+
 ## Apple-quality Track 1 & Track 2 polish: 2026-12-07
 
 **Goal:** Fix all 6 chaos-test bugs (Track 1) and add high-impact Apple-quality polish (Track 2: clickable Overview drill-downs, optimistic review confirm + instant badge updates, and progressive streamed Ask Buddy / Tax Centre cards). Done means: every bug and new capability has automated regression tests, `./scripts/lint`, `./scripts/test`, and `./scripts/build` pass, and live browser QA confirms every flow on desktop and `390x844` mobile.

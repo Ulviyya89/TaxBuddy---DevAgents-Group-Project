@@ -7,10 +7,13 @@ import { useEffect, useRef, useState } from "react";
 
 import { Button, PageHeader, cx } from "../../components/ui";
 import { api } from "../../lib/api";
+import { ASK_THREAD_KEY, TAX_THREAD_KEY, clearStoredConversations } from "../../lib/shell";
 import type { AgentResponse } from "../../lib/types";
 import { useApi } from "../../lib/useApi";
 import { AnswerCard, ProgressiveAnswerCard } from "./AnswerCard";
 import type { TurnProgress } from "./AnswerCard";
+
+export { ASK_THREAD_KEY, TAX_THREAD_KEY, clearStoredConversations };
 
 export const SUGGESTIONS = [
   "How much did I spend on groceries last month?",
@@ -24,18 +27,6 @@ interface Turn {
   progress?: TurnProgress;
   response?: AgentResponse;
   error?: string;
-}
-
-export const ASK_THREAD_KEY = "taxbuddy-ask-thread";
-export const TAX_THREAD_KEY = "taxbuddy-tax-thread";
-
-export function clearStoredConversations() {
-  try {
-    sessionStorage.removeItem(ASK_THREAD_KEY);
-    sessionStorage.removeItem(TAX_THREAD_KEY);
-  } catch {
-    // Ignore storage access errors in restricted environments.
-  }
 }
 
 export function useConversation(storeKey: string) {

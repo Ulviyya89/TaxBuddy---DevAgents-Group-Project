@@ -95,16 +95,14 @@ Don't assume. Don't hide confusion. Surface tradeoffs.
 - If a simpler approach exists, say so. Push back when warranted.
 - If something is unclear, stop. Name what's confusing. Ask.
 
-For non-trivial tasks (3+ steps or architectural decisions), enter **plan mode**: write a detailed spec to `tasks/todo.md` with checkable items, verify the plan with the user, then implement. If something goes sideways mid-task, **stop and re-plan** rather than pushing through.
+When a change is architectural, spans several areas, or could be read more than one way, write the plan to `tasks/todo.md` with checkable items and get the user's approval before implementing: a wrong guess on a large change costs more than the question. If the plan stops matching reality mid-task, stop and re-plan rather than pushing through.
 
 ## 2. Simplicity in Practice
 
 - No features beyond what was asked.
 - No error handling for impossible scenarios.
-- If you wrote 200 lines and it could be 50, rewrite it.
-- For non-trivial changes, pause and ask: *"Is there a more elegant way?"* If a fix feels hacky, redo it cleanly. (Skip this for simple, obvious fixes: don't over-engineer.)
-
-The test: *"Would a senior engineer say this is overcomplicated?"* If yes, simplify.
+- If you wrote 200 lines and it could be 50, rewrite it. Every member has to explain
+  this code in the demo Q&A, so less of it is easier to defend.
 
 ## 3. Surgical Changes
 

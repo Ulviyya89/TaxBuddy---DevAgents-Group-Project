@@ -18,14 +18,14 @@ prompts, an agent that uses tools and a RAG step, and a 3-minute recorded demo a
 | Component | What must be shown | TaxBuddy's choice | Status |
 | --- | --- | --- | --- |
 | Frontend | Web UI, ≥3 screens that call the API. A clear main workflow (no login needed) | React + Vite + Tailwind | Built, not yet merged: 9 screens in `frontend/src/pages/`. Onboarding → import → review → dashboard → Ask Buddy → Tax Centre |
-| Backend API | ≥5 endpoints with input validation and clear error messages (`/health` and error logging are engineering rules below) | FastAPI + Pydantic | Built, not yet merged: 41 endpoints plus `/health`. Generic 500 handler logs |
+| Backend API | ≥5 endpoints with input validation and clear error messages (`/health` and error logging are engineering rules below) | FastAPI + Pydantic | Built, not yet merged: 45 endpoints plus `/health`, with sign-in and per-user data (ADR-0005). Generic 500 handler logs |
 | Database | Stored data plus a schema the team can explain | PostgreSQL (+ pgvector) | Built, not yet merged: 10 tables in `backend/app/db/models.py`. Docker Compose |
 | ML model | Cleaning, a baseline, train vs test comparison, a justified metric and threshold | scikit-learn: rule-based baseline vs NB / LogReg / Linear SVM on TF-IDF. MLflow | Built, not yet merged: `ml/train.py`, report in `ml/reports/evaluation.md`. Used on import |
 | LLM / agent | Prompts kept as files and improved over ≥3 versions. Agent chooses between ≥2 tools and shows which and why. Fixed output format. A "no match" rule. Prompts and tools documented in README | Ollama `qwen2.5:3b`. 4 tools (spending summary, recurring payments, savings suggestions, tax search). Router v1 to v3 | Built, not yet merged: `backend/app/agent/`. UI shows tool, reason and sources |
 | RAG | Answers from the team's own documents with a visible source per answer (can be an agent tool) | Sentence Transformers over 10 official CRA/Ontario pages in pgvector | Built, not yet merged: `backend/app/rag/`, pgvector live, in-memory on SQLite |
 | Alerts / automation | One real integration, e.g. Slack webhook or scheduled job | Scheduled job: budget, subscription or GIC maturity alerts | Built, not yet merged: `backend/app/jobs/alerts.py`, hourly in the API process and as a CLI |
 | Run locally | Full system from README in a few commands on a fresh laptop. Venv + `requirements.txt`. Docker allowed but not required | `./scripts/setup` then `./scripts/dev` | Scripts done. Fresh-laptop test pending |
-| Git, tests, secrets | Branches and PRs. ≥8 automated tests in CI. No keys in the repo or its history | pytest + Vitest + GitHub Actions. `.env` / `.env.example` | 133 pytest tests (+1 pgvector test that needs a database) and 34 Vitest tests pass locally (2026-12-07). CI workflow enabled but not yet run on GitHub |
+| Git, tests, secrets | Branches and PRs. ≥8 automated tests in CI. No keys in the repo or its history | pytest + Vitest + GitHub Actions. `.env` / `.env.example` | 171 pytest tests (+1 pgvector test that needs a database) and 45 Vitest tests pass locally (2026-12-08). CI workflow enabled but not yet run on GitHub |
 | Cloud (optional, bonus) | Public URL that stays up for demo day | Not planned | n/a |
 
 Update the Status column as work merges. Nothing counts as done until it is merged to `main` through a reviewed PR.

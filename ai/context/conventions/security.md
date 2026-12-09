@@ -43,7 +43,10 @@
   advice. The app never files taxes.
 - **Agent logs** store questions, chosen tools and reasons. They hold synthetic data
   only, so this is fine. Still never log keys.
-- TODO when code lands: authentication model (if any) and dependency audit command.
+- **Authentication:** email and password, scrypt hashes, server-side sessions in an
+  HttpOnly cookie (ADR-0005). Every personal-data route depends on `current_profile`
+  and filters by it. Never return another profile's row: answer 404.
+- TODO: a dependency audit command (`pip-audit`, `npm audit`).
 
 Before merging security-relevant changes, run
 [ai/checklists/security-review.md](../../checklists/security-review.md).

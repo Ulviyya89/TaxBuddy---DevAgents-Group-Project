@@ -17,22 +17,21 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
 from app.api.ai_routes import router as ai_router
+from app.api.auth_routes import router as auth_router
 from app.api.dashboard_routes import router as dashboard_router
 from app.api.ml_routes import router as ml_router
 from app.api.profile_routes import router as profile_router
 from app.api.status_routes import router as status_router
 from app.api.transaction_routes import router as transaction_router
 from app.db.database import get_engine, get_sessionmaker, init_db
-from app.jobs.alerts import generate_alerts
-from app.services import get_transaction_source
+from app.jobs.alerts import generate_all_alerts
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("taxbuddy")
 
 
 def run_alerts_job() -> None:
-    with get_sessionmaker()() as session:
-        generate_alerts(session, get_transaction_source().list_transactions())
+    generate_all_alerts(get_sessionmaker())
 
 
 async def alerts_schedule(minutes: float) -> None:
@@ -58,13 +57,27 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="TaxBuddy API", version="1.0.0", lifespan=lifespan)
+_cors_origins = [
+    o.strip()
+    for o in os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
+    if o.strip()
+]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(","),
+    allow_origins=_cors_origins,
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
-for router in (profile_router, transaction_router, dashboard_router, ai_router, ml_router, status_router):
+for router in (
+    auth_router,
+    profile_router,
+    transaction_router,
+    dashboard_router,
+    ai_router,
+    ml_router,
+    status_router,
+):
     app.include_router(router)
 
 

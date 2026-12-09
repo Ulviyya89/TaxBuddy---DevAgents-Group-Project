@@ -37,3 +37,8 @@ How this differs from its neighbors:
    Spell out names, paths, and reasons.
 5. **Keep `TODO:` markers honest.** They tell agents "this is unfilled template", not
    "this is true". Delete them as you fill things in.
+6. **Goals and reasons, not rituals.** Say what done looks like and why a rule exists,
+   and give step order only where order matters. Leave out emphasis words (IMPORTANT,
+   MUST) and "double-check your work" steps: current models check their own work, and
+   in Anthropic's tests these added cost without adding accuracy. Delete a rule once it
+   stops applying.

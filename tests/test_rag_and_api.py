@@ -11,7 +11,7 @@ from app.rag.documents import Document, Section, chunk_document, load_documents
 from app.rag.ingest import parse_sections
 from app.rag.retriever import Retriever, codes_in
 
-from .conftest import QA_SAMPLE
+from .conftest import QA_SAMPLE, sign_up
 
 
 def test_retriever_ranks_the_relevant_official_page_first(retriever):
@@ -68,7 +68,9 @@ def client(make_agent):
     )
     app.dependency_overrides[get_agent] = lambda: agent
     app.dependency_overrides[get_transaction_source] = lambda: InMemoryTransactionSource(QA_SAMPLE)
-    yield TestClient(app)
+    signed_in = TestClient(app)
+    sign_up(signed_in)
+    yield signed_in
     app.dependency_overrides.clear()
 
 
@@ -148,7 +150,9 @@ def test_agent_log_truncates_overlong_tool_name(make_agent, db_session):
     agent, _ = make_agent({"tool": long_tool, "arguments": {}, "reason": "rogue"})
     app.dependency_overrides[get_agent] = lambda: agent
     try:
-        res = TestClient(app).post("/agent/ask", json={"question": "test"})
+        client = TestClient(app)
+        sign_up(client)
+        res = client.post("/agent/ask", json={"question": "test"})
         assert res.status_code == 200
         logged = db_session.query(AgentLog).one()
         assert len(logged.tool) == 40

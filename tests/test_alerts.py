@@ -5,8 +5,7 @@ from __future__ import annotations
 from datetime import date
 from decimal import Decimal
 
-from app.db.models import Account, Budget
-from app.db.source import get_profile
+from app.db.models import Account, Budget, Profile
 from app.finance import Transaction
 from app.jobs.alerts import budget_alerts, generate_alerts, gic_alerts, subscription_alerts
 
@@ -52,20 +51,18 @@ def test_subscription_dedupe_ignores_changing_reference_codes():
     assert subscription_alerts(h1, TODAY)[0].dedupe_key == subscription_alerts(h2, TODAY)[0].dedupe_key
 
 
-def test_job_is_idempotent(db_session):
-    profile = get_profile(db_session)
+def test_job_is_idempotent(db_session, profile):
     db_session.add(Budget(profile_id=profile.id, category="Dining", monthly_limit=Decimal("10")))
     db_session.commit()
     spending = [tx(date(2026, 12, 2), "Bistro", "-12.00", "Dining")]
-    assert len(generate_alerts(db_session, spending, TODAY)) == 1
-    assert generate_alerts(db_session, spending, TODAY) == []
+    assert len(generate_alerts(db_session, profile, spending, TODAY)) == 1
+    assert generate_alerts(db_session, profile, spending, TODAY) == []
 
 
-def test_generate_alerts_survives_duplicate_dedupe_key_race(db_session, monkeypatch):
+def test_generate_alerts_survives_duplicate_dedupe_key_race(db_session, profile, monkeypatch):
     from app.db.models import Alert
     from app.jobs import alerts as alerts_mod
 
-    profile = get_profile(db_session)
     db_session.add(
         Alert(
             profile_id=profile.id,
@@ -73,7 +70,7 @@ def test_generate_alerts_survives_duplicate_dedupe_key_race(db_session, monkeypa
             severity="critical",
             title="Existing",
             message="Existing",
-            dedupe_key="budget:dining:2026-12:over",
+            dedupe_key=f"{profile.id}:budget:dining:2026-12:over",
         )
     )
     db_session.commit()
@@ -87,17 +84,16 @@ def test_generate_alerts_survives_duplicate_dedupe_key_race(db_session, monkeypa
         lambda stmt, *a, **kw: [] if "alerts.dedupe_key" in str(stmt) else orig_scalars(stmt, *a, **kw),
     )
     spending = [tx(date(2026, 12, 2), "Bistro", "-12.00", "Dining")]
-    assert alerts_mod.generate_alerts(db_session, spending, TODAY) == []
+    assert alerts_mod.generate_alerts(db_session, profile, spending, TODAY) == []
 
 
-def test_generate_alerts_prunes_obsolete_unread_alerts_and_keeps_dismissed_deduped(db_session):
+def test_generate_alerts_prunes_obsolete_unread_alerts_and_keeps_dismissed_deduped(db_session, profile):
     from datetime import UTC, datetime
 
     from sqlalchemy import select
 
     from app.db.models import Alert
 
-    profile = get_profile(db_session)
     budget = Budget(profile_id=profile.id, category="Dining", monthly_limit=Decimal("10"))
     gic = Account(
         profile_id=profile.id,
@@ -110,7 +106,7 @@ def test_generate_alerts_prunes_obsolete_unread_alerts_and_keeps_dismissed_dedup
     db_session.commit()
     spending = [tx(date(2026, 12, 2), "Bistro", "-12.00", "Dining")]
 
-    created = generate_alerts(db_session, spending, TODAY)
+    created = generate_alerts(db_session, profile, spending, TODAY)
     assert len(created) == 2
 
     # Dismiss the budget alert, then delete the GIC.
@@ -119,7 +115,23 @@ def test_generate_alerts_prunes_obsolete_unread_alerts_and_keeps_dismissed_dedup
     db_session.delete(gic)
     db_session.commit()
 
-    assert generate_alerts(db_session, spending, TODAY) == []
+    assert generate_alerts(db_session, profile, spending, TODAY) == []
     remaining = list(db_session.scalars(select(Alert)))
     # Obsolete unread GIC alert was pruned; dismissed active budget alert stays deduped.
     assert [(a.kind, a.read_at is not None) for a in remaining] == [("budget", True)]
+
+
+def test_two_profiles_with_the_same_budget_each_get_their_alert(db_session, profile):
+    other = Profile(display_name="Sam")
+    db_session.add(other)
+    db_session.commit()
+    for owner in (profile, other):
+        db_session.add(Budget(profile_id=owner.id, category="Dining", monthly_limit=Decimal("10")))
+    db_session.commit()
+    spending = [tx(date(2026, 12, 2), "Bistro", "-12.00", "Dining")]
+
+    mine = generate_alerts(db_session, profile, spending, TODAY)
+    theirs = generate_alerts(db_session, other, spending, TODAY)
+
+    assert [a.profile_id for a in mine] == [profile.id]
+    assert [a.profile_id for a in theirs] == [other.id]

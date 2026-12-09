@@ -21,7 +21,7 @@ is a craft with rules.
    verification gate → `ai/checklists/`. Always-on behavior → `AGENTS.md`. One skill
    = one capability: split anything with "and also" in its purpose.
 2. **Create the folder**: `.claude/skills/<kebab-name>/`, named after the outcome
-   (verb-noun: `write-adr`, `wire-stack`). Copy `ai/templates/skill.md` to `SKILL.md`
+   (verb-noun: `write-adr`, `retrain-classifier`). Copy `ai/templates/skill.md` to `SKILL.md`
    inside it.
 3. **Write the `description` first**: it is the only part loaded until the skill
    fires, so it carries the entire triggering decision:

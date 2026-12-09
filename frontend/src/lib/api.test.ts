@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ApiError, api, errorMessage } from "./api";
+import { ApiError, api, errorMessage, SIGNED_OUT_EVENT } from "./api";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -40,5 +40,26 @@ describe("api requests", () => {
     vi.stubGlobal("fetch", fetchMock);
     await api.transactions({ q: "", category: "Dining", needs_review: true });
     expect(fetchMock.mock.calls[0][0]).toBe("/api/transactions?category=Dining&needs_review=true");
+    expect(fetchMock.mock.calls[0][1]?.credentials).toBe("include");
+  });
+});
+
+describe("an ended session", () => {
+  it("signals sign-out when a data request gets 401", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ detail: "Please sign in to continue." }), { status: 401 })));
+    const listener = vi.fn();
+    window.addEventListener(SIGNED_OUT_EVENT, listener);
+    await expect(api.accounts()).rejects.toEqual(new ApiError("Please sign in to continue.", 401));
+    window.removeEventListener(SIGNED_OUT_EVENT, listener);
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it("doesn't signal sign-out for a wrong password", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ detail: "Email or password is incorrect." }), { status: 401 })));
+    const listener = vi.fn();
+    window.addEventListener(SIGNED_OUT_EVENT, listener);
+    await expect(api.signIn("alex@example.com", "wrong")).rejects.toBeInstanceOf(ApiError);
+    window.removeEventListener(SIGNED_OUT_EVENT, listener);
+    expect(listener).not.toHaveBeenCalled();
   });
 });

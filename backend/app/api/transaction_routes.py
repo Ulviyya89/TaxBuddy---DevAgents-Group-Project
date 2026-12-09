@@ -10,9 +10,11 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Respon
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from app.auth import current_profile
 from app.categories import CATEGORIES
 from app.db.database import get_session
-from app.db.models import Account, CategoryCorrection, ImportBatch, TransactionRecord
+from app.db.models import Account, CategoryCorrection, ImportBatch, Profile, TransactionRecord
+from app.db.source import owned_by
 from app.finance import TransactionSource
 from app.imports.csv_import import (
     MAX_BYTES,
@@ -56,6 +58,22 @@ def transaction_out(record: TransactionRecord) -> TransactionOut:
     )
 
 
+def _owned_transaction(session: Session, transaction_id: int, profile: Profile) -> TransactionRecord:
+    """The transaction if it is in one of the profile's accounts, else 404."""
+    record = session.get(TransactionRecord, transaction_id)
+    if record is None or record.account.profile_id != profile.id:
+        raise HTTPException(status_code=404, detail=f"transaction {transaction_id} not found")
+    return record
+
+
+def _owned_account(session: Session, account_id: int, profile: Profile) -> Account:
+    """The account if it belongs to the profile, else 404."""
+    account = session.get(Account, account_id)
+    if account is None or account.profile_id != profile.id:
+        raise HTTPException(status_code=404, detail=f"account {account_id} not found")
+    return account
+
+
 @router.get("/transactions", response_model=TransactionPage)
 def list_transactions(
     start: date | None = None,
@@ -67,11 +85,12 @@ def list_transactions(
     limit: int = Query(default=100, ge=1, le=500),
     offset: int = Query(default=0, ge=0),
     session: Session = Depends(get_session),
+    profile: Profile = Depends(current_profile),
 ):
     """Newest first. ``category=Uncategorized`` finds rows without a category."""
     if start and end and start > end:
         raise HTTPException(status_code=400, detail="start must be on or before end")
-    filters = []
+    filters = [owned_by(profile.id)]
     if start:
         filters.append(TransactionRecord.date >= start)
     if end:
@@ -120,11 +139,10 @@ def correct_category(
     patch: TransactionPatch,
     session: Session = Depends(get_session),
     source: TransactionSource = Depends(get_transaction_source),
+    profile: Profile = Depends(current_profile),
 ):
     """Confirm or correct a category. Corrections are kept to retrain the classifier."""
-    record = session.get(TransactionRecord, transaction_id)
-    if record is None:
-        raise HTTPException(status_code=404, detail=f"transaction {transaction_id} not found")
+    record = _owned_transaction(session, transaction_id, profile)
     if record.category != patch.category:
         session.add(
             CategoryCorrection(
@@ -138,7 +156,7 @@ def correct_category(
         )
     record.category, record.category_source, record.needs_review = patch.category, "user", False
     session.commit()
-    generate_alerts(session, source.list_transactions())
+    generate_alerts(session, profile, source.list_transactions())
     return transaction_out(record)
 
 
@@ -147,25 +165,23 @@ def delete_transaction(
     transaction_id: int,
     session: Session = Depends(get_session),
     source: TransactionSource = Depends(get_transaction_source),
+    profile: Profile = Depends(current_profile),
 ):
-    record = session.get(TransactionRecord, transaction_id)
-    if record is None:
-        raise HTTPException(status_code=404, detail=f"transaction {transaction_id} not found")
-    session.delete(record)
+    session.delete(_owned_transaction(session, transaction_id, profile))
     session.commit()
-    generate_alerts(session, source.list_transactions())
+    generate_alerts(session, profile, source.list_transactions())
     return Response(status_code=204)
 
 
 @router.post("/transactions", response_model=TransactionOut, status_code=201)
-def add_transaction(body: TransactionIn, session: Session = Depends(get_session)):
+def add_transaction(
+    body: TransactionIn, session: Session = Depends(get_session), profile: Profile = Depends(current_profile)
+):
     """Save one transaction the user entered or confirmed, such as a scanned receipt.
 
     409 if the same date, amount and description is already stored in that account.
     """
-    account = session.get(Account, body.account_id)
-    if account is None:
-        raise HTTPException(status_code=404, detail=f"account {body.account_id} not found")
+    account = _owned_account(session, body.account_id, profile)
     row_print = fingerprint(body.date, body.amount, body.description, 0)
     exists = session.scalar(
         select(TransactionRecord.id).where(
@@ -190,7 +206,7 @@ def add_transaction(body: TransactionIn, session: Session = Depends(get_session)
     return transaction_out(record)
 
 
-@router.post("/transactions/receipt", response_model=ReceiptDraftOut)
+@router.post("/transactions/receipt", response_model=ReceiptDraftOut, dependencies=[Depends(current_profile)])
 async def scan_receipt(
     file: UploadFile = File(..., description="A JPEG, PNG or WebP photo of a receipt, up to 5 MB"),
     vision: VisionClient | None = Depends(get_vision_client),
@@ -235,15 +251,14 @@ async def import_csv(
     account_id: int = Form(...),
     session: Session = Depends(get_session),
     categorizer: Categorizer = Depends(get_categorizer),
+    profile: Profile = Depends(current_profile),
 ):
     """Import a bank CSV into an account.
 
     Bad rows are reported by line and skipped; rows already imported are counted as
     duplicates and skipped; rows the classifier is unsure about are flagged for review.
     """
-    account = session.get(Account, account_id)
-    if account is None:
-        raise HTTPException(status_code=404, detail=f"account {account_id} not found")
+    account = _owned_account(session, account_id, profile)
     filename = file.filename or "upload.csv"
     if not filename.lower().endswith((".csv", ".txt")):
         raise HTTPException(status_code=415, detail="upload a .csv file exported from your bank")
@@ -272,6 +287,8 @@ async def import_csv(
 
 
 @router.get("/imports", response_model=list[ImportBatchOut])
-def list_imports(session: Session = Depends(get_session)):
-    """Past CSV imports, newest first."""
-    return session.scalars(select(ImportBatch).order_by(ImportBatch.id.desc()).limit(50)).all()
+def list_imports(session: Session = Depends(get_session), profile: Profile = Depends(current_profile)):
+    """Past CSV imports into the profile's accounts, newest first."""
+    accounts = select(Account.id).where(Account.profile_id == profile.id)
+    query = select(ImportBatch).where(ImportBatch.account_id.in_(accounts))
+    return session.scalars(query.order_by(ImportBatch.id.desc()).limit(50)).all()

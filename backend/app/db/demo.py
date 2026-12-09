@@ -11,7 +11,7 @@ import json
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import delete
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.finance import find_transfer_ids, load_transactions_csv
@@ -27,31 +27,31 @@ from .models import (
     Goal,
     ImportBatch,
     Paycheque,
+    Profile,
     TransactionRecord,
 )
-from .source import get_profile
 
 DEMO_DIR = REPO_ROOT / "data" / "demo"
 HISTORY_CSV = REPO_ROOT / "evaluation" / "transactions.csv"
 
 
-def clear_profile(session: Session) -> None:
-    """Delete every account, transaction, paycheque, goal, budget, alert and agent log."""
-    profile = get_profile(session)
+def clear_profile(session: Session, profile: Profile) -> None:
+    """Delete the profile's accounts, transactions, paycheques, goals, budgets, alerts and
+    Ask Buddy questions. Other profiles are untouched. The sign-in stays."""
     # Transactions and import batches belong to accounts; corrections cascade from transactions.
-    for model in (TransactionRecord, ImportBatch, AgentLog):
-        session.execute(delete(model))
-    for model in (Account, Paycheque, Goal, Budget, Alert):
+    account_ids = select(Account.id).where(Account.profile_id == profile.id)
+    for model in (TransactionRecord, ImportBatch):
+        session.execute(delete(model).where(model.account_id.in_(account_ids)))
+    for model in (Account, Paycheque, Goal, Budget, Alert, AgentLog):
         session.execute(delete(model).where(model.profile_id == profile.id))
     profile.display_name, profile.onboarded = "", False
     session.commit()
 
 
-def seed_demo(session: Session, categorizer: Categorizer | None = None) -> ImportReport:
+def seed_demo(session: Session, profile: Profile, categorizer: Categorizer | None = None) -> ImportReport:
     """Replace the profile's data with the demo profile. Returns December's import report."""
-    clear_profile(session)
+    clear_profile(session, profile)
     spec = json.loads((DEMO_DIR / "profile.json").read_text())
-    profile = get_profile(session)
     profile.display_name, profile.onboarded = spec["display_name"], True
 
     accounts: dict[str, Account] = {}

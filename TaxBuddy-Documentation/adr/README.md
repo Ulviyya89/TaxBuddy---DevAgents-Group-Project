@@ -23,3 +23,4 @@ won't helpfully propose X next month).
 | [0002](0002-local-llm-through-openai-compatible-api.md) | Run the LLM locally with Ollama through an OpenAI-compatible API | proposed |
 | [0003](0003-postgresql-pgvector-in-docker-with-sqlite-fallback.md) | PostgreSQL + pgvector in Docker Compose, SQLite fallback, no migrations yet | proposed |
 | [0004](0004-classifier-uses-sentence-embeddings.md) | The category classifier adds sentence embeddings of the merchant name | proposed |
+| [0005](0005-user-accounts-with-server-side-sessions.md) | User accounts with server-side sessions and scrypt password hashes | proposed |

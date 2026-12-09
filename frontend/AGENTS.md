@@ -8,7 +8,8 @@ FastAPI backend, through `/api` (Vite proxies it to `localhost:8000`). The root
 
 | Path | Owns |
 | --- | --- |
-| `src/App.tsx` | Routes (pages are `lazy`), `ProfileGate` (sends a new profile to `/welcome`) |
+| `src/App.tsx` | Routes (pages are `lazy`), `ProfileGate` (no session goes to `/login`, a new profile to `/welcome`) |
+| `src/pages/auth/AuthPage.tsx` | Sign in and create an account. A 401 elsewhere fires `SIGNED_OUT_EVENT` (`lib/api.ts`) and returns here |
 | `src/components/AppShell.tsx` | Sidebar, mobile drawer, nav badges |
 | `src/components/ui.tsx` | The design system: `Card`, `Button`, `Field`, `TextInput`, `Select`, `SegmentedControl`, `StatTile`, `StatusPill`, `Meter`, `EmptyState`, `ErrorState`, `Skeleton`… |
 | `src/components/Sheet.tsx`, `Toast.tsx` | Modal sheet on native `<dialog>`. `useToast()` |

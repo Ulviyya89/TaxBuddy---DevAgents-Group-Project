@@ -1,16 +1,18 @@
-// Routes and the onboarding gate: until the profile is onboarded, every route leads to /welcome.
+// Routes and two gates: without a session every route leads to /login, and until the
+// profile is onboarded every route leads to /welcome.
 
 import type { ReactNode } from "react";
-import { Component, lazy, Suspense, useState } from "react";
-import { createBrowserRouter, Navigate, Outlet, RouterProvider, useNavigate } from "react-router";
+import { Component, lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { createBrowserRouter, Navigate, Outlet, RouterProvider, useLocation, useNavigate } from "react-router";
 
 import { AppShell } from "./components/AppShell";
 import { ToastProvider } from "./components/Toast";
 import { Button, ErrorState, LoadingCards } from "./components/ui";
-import { api } from "./lib/api";
-import { ShellProvider, useShell } from "./lib/shell";
-import { useApi } from "./lib/useApi";
+import { ApiError, api, SIGNED_OUT_EVENT } from "./lib/api";
+import { clearStoredConversations, ShellProvider, useShell } from "./lib/shell";
+import type { Me } from "./lib/types";
 import { Dashboard } from "./pages/Dashboard";
+import { AuthPage } from "./pages/auth/AuthPage";
 import { Onboarding } from "./pages/Onboarding";
 
 const Transactions = lazy(() => import("./pages/transactions/TransactionsPage"));
@@ -22,23 +24,57 @@ const TaxCentre = lazy(() => import("./pages/tax/TaxCentrePage"));
 const Settings = lazy(() => import("./pages/Settings"));
 
 function ProfileGate({ children }: { children: ReactNode }) {
-  const { data: profile, error, loading, reload, setData } = useApi(api.profile);
-  if (loading && !profile) {
+  const location = useLocation();
+  const [me, setMe] = useState<Me>();
+  const [status, setStatus] = useState<"loading" | "ready" | "signed-out" | "error">("loading");
+  const [error, setError] = useState<string>();
+
+  const load = useCallback(async () => {
+    setStatus("loading");
+    try {
+      setMe(await api.me());
+      setStatus("ready");
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        setStatus("signed-out");
+      } else {
+        setError(err instanceof Error ? err.message : String(err));
+        setStatus("error");
+      }
+    }
+  }, []);
+  useEffect(() => {
+    void load();
+  }, [load]);
+  useEffect(() => {
+    // Any 401 inside the app means the session ended: wipe stored chats and go back to sign in.
+    const onSignedOut = () => {
+      clearStoredConversations();
+      setStatus("signed-out");
+    };
+    window.addEventListener(SIGNED_OUT_EVENT, onSignedOut);
+    return () => window.removeEventListener(SIGNED_OUT_EVENT, onSignedOut);
+  }, []);
+
+  if (status === "signed-out") {
+    return <Navigate to="/login" replace state={{ from: `${location.pathname}${location.search}${location.hash}` }} />;
+  }
+  if (status === "loading" && !me) {
     return (
       <div className="mx-auto max-w-3xl p-10">
         <LoadingCards />
       </div>
     );
   }
-  if (error || !profile) {
+  if (!me) {
     return (
       <div className="grid min-h-dvh place-items-center p-6">
-        <ErrorState message={error ?? "Couldn't load your profile."} onRetry={reload} />
+        <ErrorState message={error ?? "Couldn't load your profile."} onRetry={load} />
       </div>
     );
   }
   return (
-    <ShellProvider profile={profile} setProfile={setData}>
+    <ShellProvider email={me.email} profile={me.profile} setProfile={(profile) => setMe({ ...me, profile })}>
       {children}
     </ShellProvider>
   );
@@ -100,6 +136,8 @@ function RouteError() {
 const page = (element: ReactNode) => <Suspense fallback={<LoadingCards />}>{element}</Suspense>;
 
 const router = createBrowserRouter([
+  { path: "/login", element: <AuthPage key="signin" mode="signin" />, errorElement: <RouteError /> },
+  { path: "/signup", element: <AuthPage key="signup" mode="signup" />, errorElement: <RouteError /> },
   {
     errorElement: <RouteError />,
     element: (

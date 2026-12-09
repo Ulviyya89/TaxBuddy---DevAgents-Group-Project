@@ -242,6 +242,16 @@ def test_food_alias_sums_groceries_and_dining_instead_of_zero(retriever):
     assert response.data["matched_categories"] == ["Groceries", "Dining"]
     assert "50.00" in response.answer
 
+    # If the LLM drops one of the umbrella categories and omits the combined total, fall back to template.
+    partial_llm = ScriptedLLM(
+        {"tool": "spending_summary", "arguments": {"category": "Food"}, "reason": "Asked about food."},
+        {"answer": "You spent CAD 17.60 on Dining."},
+    )
+    partial_agent = Agent(partial_llm, tools, today=lambda: date(2026, 12, 6))
+    fallback = partial_agent.ask("How much did I spend on food?")
+    assert fallback.explanation_source == "template"
+    assert "CAD 50.00" in fallback.answer and "Groceries CAD 32.40" in fallback.answer
+
 
 def test_unknown_category_lists_real_categories_instead_of_claiming_zero(make_agent):
     route = {

@@ -8,6 +8,12 @@ export interface Profile {
   onboarded: boolean;
 }
 
+/** The signed-in user (`GET /auth/me`). */
+export interface Me {
+  email: string;
+  profile: Profile;
+}
+
 export type AccountKind = "chequing" | "savings" | "gic" | "credit";
 
 export interface Account {

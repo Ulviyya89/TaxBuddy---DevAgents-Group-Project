@@ -11,10 +11,11 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.agent.tools import to_jsonable
+from app.auth import current_profile
 from app.db.database import get_session
 from app.db.demo import clear_profile, seed_demo
-from app.db.models import Account, Alert, Budget, Goal, TransactionRecord
-from app.db.source import get_profile
+from app.db.models import Account, Alert, Budget, Goal, Profile, TransactionRecord
+from app.db.source import owned_by
 from app.finance import TransactionSource, find_recurring_payments, monthly_totals, net_worth, summarize
 from app.imports.csv_import import Categorizer
 from app.jobs.alerts import generate_alerts
@@ -44,10 +45,10 @@ def dashboard(
     month: str | None = Query(default=None, pattern=r"^\d{4}-(0[1-9]|1[0-2])$", examples=["2026-11"]),
     session: Session = Depends(get_session),
     source: TransactionSource = Depends(get_transaction_source),
+    profile: Profile = Depends(current_profile),
 ) -> dict[str, Any]:
     """Everything the dashboard shows for one month (default: this month, or the latest
     month with transactions). Credit balances are money owed and count against the total."""
-    profile = get_profile(session)
     transactions = source.list_transactions()
     months = sorted({t.date.strftime("%Y-%m") for t in transactions})
     this_month = date.today().strftime("%Y-%m")
@@ -71,7 +72,9 @@ def dashboard(
         select(Budget).where(Budget.profile_id == profile.id).order_by(Budget.category)
     ).all()
     review_count = session.scalar(
-        select(func.count()).select_from(TransactionRecord).where(TransactionRecord.needs_review.is_(True))
+        select(func.count())
+        .select_from(TransactionRecord)
+        .where(owned_by(profile.id), TransactionRecord.needs_review.is_(True))
     )
 
     return to_jsonable(
@@ -110,17 +113,27 @@ def dashboard(
 
 
 @router.get("/alerts", response_model=list[AlertOut], tags=["alerts"])
-def list_alerts(unread_only: bool = False, session: Session = Depends(get_session)):
-    query = select(Alert).order_by(Alert.read_at.is_not(None), Alert.id.desc())
+def list_alerts(
+    unread_only: bool = False,
+    session: Session = Depends(get_session),
+    profile: Profile = Depends(current_profile),
+):
+    query = select(Alert).where(Alert.profile_id == profile.id)
+    query = query.order_by(Alert.read_at.is_not(None), Alert.id.desc())
     if unread_only:
         query = query.where(Alert.read_at.is_(None))
     return session.scalars(query.limit(100)).all()
 
 
 @router.patch("/alerts/{alert_id}", response_model=AlertOut, tags=["alerts"])
-def mark_alert(alert_id: int, patch: AlertPatch, session: Session = Depends(get_session)):
+def mark_alert(
+    alert_id: int,
+    patch: AlertPatch,
+    session: Session = Depends(get_session),
+    profile: Profile = Depends(current_profile),
+):
     alert = session.get(Alert, alert_id)
-    if alert is None:
+    if alert is None or alert.profile_id != profile.id:
         raise HTTPException(status_code=404, detail=f"alert {alert_id} not found")
     alert.read_at = datetime.now(UTC) if patch.read else None
     session.commit()
@@ -129,10 +142,12 @@ def mark_alert(alert_id: int, patch: AlertPatch, session: Session = Depends(get_
 
 @router.post("/alerts/run", response_model=list[AlertOut], tags=["alerts"])
 def run_alerts(
-    session: Session = Depends(get_session), source: TransactionSource = Depends(get_transaction_source)
+    session: Session = Depends(get_session),
+    source: TransactionSource = Depends(get_transaction_source),
+    profile: Profile = Depends(current_profile),
 ):
-    """Run the scheduled alerts job now; returns only alerts it hadn't written before."""
-    return generate_alerts(session, source.list_transactions())
+    """Run the alerts job for the signed-in profile now; returns only new alerts."""
+    return generate_alerts(session, profile, source.list_transactions())
 
 
 @router.post("/demo/seed", response_model=ImportReportOut, tags=["demo"])
@@ -140,14 +155,16 @@ def load_demo(
     session: Session = Depends(get_session),
     categorizer: Categorizer = Depends(get_categorizer),
     source: TransactionSource = Depends(get_transaction_source),
+    profile: Profile = Depends(current_profile),
 ):
-    """Replace all data with the synthetic demo profile, then run the alerts job."""
-    report = seed_demo(session, categorizer)
-    generate_alerts(session, source.list_transactions())
+    """Replace the signed-in user's data with the synthetic demo profile, then run the
+    alerts job. Other users' data is untouched."""
+    report = seed_demo(session, profile, categorizer)
+    generate_alerts(session, profile, source.list_transactions())
     return ImportReportOut.from_report(report)
 
 
 @router.post("/demo/reset", status_code=204, tags=["demo"])
-def reset(session: Session = Depends(get_session)):
-    """Delete all data and return to onboarding."""
-    clear_profile(session)
+def reset(session: Session = Depends(get_session), profile: Profile = Depends(current_profile)):
+    """Delete all of the signed-in user's data and return to onboarding. The account stays."""
+    clear_profile(session, profile)

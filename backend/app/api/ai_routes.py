@@ -21,8 +21,9 @@ from sqlalchemy.orm import Session
 from app.agent.agent import Agent
 from app.agent.schemas import AgentResponse
 from app.agent.tools import to_jsonable
+from app.auth import current_profile
 from app.db.database import get_session, get_sessionmaker
-from app.db.models import AgentLog
+from app.db.models import AgentLog, Profile
 from app.finance import (
     TransactionSource,
     find_recurring_payments,
@@ -52,9 +53,10 @@ def _check_period(start: date | None, end: date | None) -> None:
         raise HTTPException(status_code=400, detail="start must be on or before end")
 
 
-def _log_response(session: Session, response: AgentResponse, started: float) -> None:
+def _log_response(session: Session, profile_id: int, response: AgentResponse, started: float) -> None:
     session.add(
         AgentLog(
+            profile_id=profile_id,
             question=response.question,
             status=response.status,
             tool=response.tool.name[:40] if response.tool else None,
@@ -70,7 +72,10 @@ def _log_response(session: Session, response: AgentResponse, started: float) -> 
 
 @router.post("/agent/ask", response_model=AgentResponse, tags=["ai"])
 def ask(
-    request: AskRequest, agent: Agent = Depends(get_agent), session: Session = Depends(get_session)
+    request: AskRequest,
+    agent: Agent = Depends(get_agent),
+    session: Session = Depends(get_session),
+    profile: Profile = Depends(current_profile),
 ) -> AgentResponse:
     """Ask Buddy and the Tax Learning Centre: the agent picks a tool and answers.
 
@@ -78,22 +83,24 @@ def ask(
     """
     started = time.perf_counter()
     response = agent.ask(request.question)
-    _log_response(session, response, started)
+    _log_response(session, profile.id, response, started)
     return response
 
 
 @router.post("/agent/ask/stream", tags=["ai"])
-def ask_stream(request: AskRequest, agent: Agent = Depends(get_agent)) -> StreamingResponse:
+def ask_stream(
+    request: AskRequest, agent: Agent = Depends(get_agent), profile: Profile = Depends(current_profile)
+) -> StreamingResponse:
     """Stream Ask Buddy progress as Server-Sent Events: routed tool, computed data/sources,
     then the final guarded answer."""
-    started = time.perf_counter()
+    started, profile_id = time.perf_counter(), profile.id
 
     def events() -> Iterator[str]:
         for event in agent._ask_events(request.question):
             if event["type"] == "done":
                 response: AgentResponse = event["response"]
                 with get_sessionmaker()() as session:
-                    _log_response(session, response, started)
+                    _log_response(session, profile_id, response, started)
                 payload = {"type": "done", "response": response.model_dump()}
             else:
                 payload = event

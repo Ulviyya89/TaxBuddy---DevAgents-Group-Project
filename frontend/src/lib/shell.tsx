@@ -1,4 +1,4 @@
-// App-wide state the pages share: the profile and the sidebar badges (alerts, review queue).
+// App-wide state the pages share: who is signed in, their profile and the sidebar badges.
 
 import type { ReactNode } from "react";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
@@ -6,7 +6,20 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import { api } from "./api";
 import type { Profile } from "./types";
 
+export const ASK_THREAD_KEY = "taxbuddy-ask-thread";
+export const TAX_THREAD_KEY = "taxbuddy-tax-thread";
+
+export function clearStoredConversations() {
+  try {
+    sessionStorage.removeItem(ASK_THREAD_KEY);
+    sessionStorage.removeItem(TAX_THREAD_KEY);
+  } catch {
+    // Ignore storage access errors in restricted environments.
+  }
+}
+
 interface ShellState {
+  email: string;
   profile: Profile;
   setProfile: (profile: Profile) => void;
   badges: Record<string, number>;
@@ -27,10 +40,12 @@ export function useOptionalShell(): ShellState | null {
 }
 
 export function ShellProvider({
+  email,
   profile,
   setProfile,
   children,
 }: {
+  email: string;
   profile: Profile;
   setProfile: (p: Profile) => void;
   children: ReactNode;
@@ -48,7 +63,7 @@ export function ShellProvider({
   }, []);
   useEffect(refreshBadges, [refreshBadges]);
   return (
-    <ShellContext.Provider value={{ profile, setProfile, badges, refreshBadges, adjustBadge }}>
+    <ShellContext.Provider value={{ email, profile, setProfile, badges, refreshBadges, adjustBadge }}>
       {children}
     </ShellContext.Provider>
   );

@@ -8,7 +8,7 @@ alert has a ``dedupe_key``, so running the job again never writes the same alert
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from decimal import Decimal
 
@@ -16,8 +16,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.db.models import Account, Alert, Budget
-from app.db.source import get_profile
+from app.db.models import Account, Alert, Budget, Profile
 from app.finance import Transaction, find_recurring_payments, summarize
 from app.finance.models import same_category
 from app.finance.recurring import merchant_name, normalize_merchant
@@ -125,14 +124,15 @@ def gic_alerts(accounts: list[Account], today: date) -> list[AlertDraft]:
 
 
 def generate_alerts(
-    session: Session, transactions: list[Transaction], today: date | None = None
+    session: Session, profile: Profile, transactions: list[Transaction], today: date | None = None
 ) -> list[Alert]:
-    """Compute all alerts for ``today`` and store the ones not stored before.
+    """Compute ``profile``'s alerts for ``today`` from its ``transactions`` and store the
+    ones not stored before. Keys are prefixed with the profile id, so two users with the
+    same budget never block each other's alert.
 
     Returns the newly stored alerts.
     """
     today = today or date.today()
-    profile = get_profile(session)
     budgets = list(session.scalars(select(Budget).where(Budget.profile_id == profile.id)))
     accounts = list(session.scalars(select(Account).where(Account.profile_id == profile.id)))
     drafts = (
@@ -140,6 +140,7 @@ def generate_alerts(
         + subscription_alerts(transactions, today)
         + gic_alerts(accounts, today)
     )
+    drafts = [replace(d, dedupe_key=f"{profile.id}:{d.dedupe_key}") for d in drafts]
     # Remove unread alerts that no longer apply (e.g., deleted account, raised budget).
     active_keys = {d.dedupe_key for d in drafts}
     stale_stmt = delete(Alert).where(Alert.profile_id == profile.id, Alert.read_at.is_(None))
@@ -167,16 +168,24 @@ def generate_alerts(
     return new
 
 
+def generate_all_alerts(session_factory) -> list[Alert]:
+    """Run the alerts job for every profile (the scheduled job and ``main``)."""
+    from app.db.source import DbTransactionSource
+
+    new: list[Alert] = []
+    with session_factory() as session:
+        for profile in session.scalars(select(Profile).order_by(Profile.id)).all():
+            transactions = DbTransactionSource(session_factory, profile.id).list_transactions()
+            new += generate_alerts(session, profile, transactions)
+    return new
+
+
 def main() -> None:
     from app.db.database import get_sessionmaker, init_db
-    from app.db.source import DbTransactionSource
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     init_db()
-    factory = get_sessionmaker()
-    with factory() as session:
-        new = generate_alerts(session, DbTransactionSource(factory).list_transactions())
-    print(f"{len(new)} new alert(s)")
+    print(f"{len(generate_all_alerts(get_sessionmaker()))} new alert(s)")
 
 
 if __name__ == "__main__":

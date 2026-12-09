@@ -9,6 +9,7 @@ import type {
   Dashboard,
   Goal,
   ImportReport,
+  Me,
   ModelCard,
   NetWorth,
   NewTransaction,
@@ -25,6 +26,14 @@ import type {
 } from "./types";
 
 const BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "/api";
+
+/** Fired on `window` when the server answers 401 outside `/auth`: the session ended, so the
+ * app goes back to the sign-in screen. */
+export const SIGNED_OUT_EVENT = "taxbuddy:signed-out";
+
+function noticeSignedOut(path: string, status: number) {
+  if (status === 401 && !path.startsWith("/auth/")) window.dispatchEvent(new Event(SIGNED_OUT_EVENT));
+}
 
 export class ApiError extends Error {
   constructor(
@@ -87,6 +96,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`${BASE}${path}`, {
+      credentials: "include",
       ...init,
       headers: init.body instanceof FormData ? init.headers : { "Content-Type": "application/json", ...init.headers },
     });
@@ -95,7 +105,10 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
   if (response.status === 204) return undefined as T;
   const body = await response.json().catch(() => null);
-  if (!response.ok) throw new ApiError(errorMessage(body, response.status), response.status);
+  if (!response.ok) {
+    noticeSignedOut(path, response.status);
+    throw new ApiError(errorMessage(body, response.status), response.status);
+  }
   return body as T;
 }
 
@@ -118,6 +131,11 @@ export interface TransactionFilters {
 }
 
 export const api = {
+  me: () => request<Me>("/auth/me"),
+  signIn: (email: string, password: string) => request<Me>("/auth/login", json("POST", { email, password })),
+  signUp: (email: string, password: string) => request<Me>("/auth/register", json("POST", { email, password })),
+  signOut: () => request<void>("/auth/logout", { method: "POST" }),
+
   profile: () => request<Profile>("/profile"),
   updateProfile: (patch: Partial<Profile>) => request<Profile>("/profile", json("PATCH", patch)),
 
@@ -174,6 +192,7 @@ export const api = {
     try {
       response = await fetch(`${BASE}/agent/ask/stream`, {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question }),
       });
@@ -182,6 +201,7 @@ export const api = {
     }
     if (!response.ok) {
       const body = await response.json().catch(() => null);
+      noticeSignedOut("/agent/ask/stream", response.status);
       throw new ApiError(errorMessage(body, response.status), response.status);
     }
     if (!response.body) return api.ask(question);

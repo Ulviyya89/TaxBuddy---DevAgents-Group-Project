@@ -18,7 +18,8 @@ agent with its tools, RAG over official tax pages, and ML inference. The root
 | `app/rag/` | Official-page ingestion, chunking, embeddings, vector stores, retriever | `retriever.py`, `store.py` |
 | `app/ml/` | Classifier features, inference and per-word explanations | `classifier.py`. Training lives in `ml/` |
 | `app/evaluation/` | Agent and retrieval evaluation runner | `run_agent_eval.py` |
-| `app/services.py` | Builds and caches the retriever, classifier and transaction source from env vars | n/a |
+| `app/auth/` | Password hashing, sessions, `current_profile` (ADR-0005) | `deps.py` |
+| `app/services.py` | Builds the retriever and classifier (cached) and the signed-in profile's transaction source and agent | n/a |
 
 ## Rules that bite here
 
@@ -26,7 +27,11 @@ agent with its tools, RAG over official tax pages, and ML inference. The root
   `Decimal` everywhere else, serialized as strings with two decimals (`"50.00"`). API
   inputs use the `Money`, `NonNegative` and `Positive` types in `api/schemas.py`, which quantize to
   cents. Never `float`.
-- **One profile, no login.** Every query filters by `PROFILE_ID` (`db/source.py`).
+- **Every query is scoped to the signed-in profile.** Routes take
+  `profile: Profile = Depends(current_profile)` (`app/auth/`) and filter by `profile.id`.
+  Transactions have no profile column: filter with `owned_by(profile.id)` (`db/source.py`).
+  A row from another profile answers 404, as if it didn't exist. `tests/test_auth.py`
+  checks each data route for 401 and a second user for 404, so add new routes there.
 - **Unconfirmed categories don't count.** `to_transaction` turns a `needs_review` row
   into an uncategorized one, so a low-confidence guess never reaches budgets, alerts or
   the agent. Keep that in any new path from the DB to the engine.
@@ -56,7 +61,7 @@ agent with its tools, RAG over official tax pages, and ML inference. The root
 ## Tests
 
 `tests/conftest.py` points `DATABASE_URL` at a temporary SQLite file and recreates the
-schema before every test (`fresh_database`, autouse). Fixtures: `db_session`, `api` (a
-`TestClient`), `retriever` (hashing embedder over a two-page corpus), `make_agent`
+schema before every test (`fresh_database`, autouse). Fixtures: `db_session`, `profile`,
+`api` (a `TestClient` signed in as a test user), `anonymous_api` (signed in as nobody), `retriever` (hashing embedder over a two-page corpus), `make_agent`
 (with a `ScriptedLLM` that replays queued JSON). No network or model downloads in
 pytest. `tests/test_pgvector.py` runs only when `TEST_POSTGRES_URL` is set (CI sets it).

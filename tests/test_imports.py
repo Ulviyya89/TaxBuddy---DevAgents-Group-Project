@@ -77,11 +77,8 @@ class FixedCategorizer:
         return Categorization("Groceries", 0.2, True, "model")
 
 
-def test_reimport_skips_duplicates_but_keeps_genuine_repeats(db_session):
-    account = Account(profile_id=1, name="Chequing", kind="chequing")
-    from app.db.source import get_profile
-
-    get_profile(db_session)
+def test_reimport_skips_duplicates_but_keeps_genuine_repeats(db_session, profile):
+    account = Account(profile_id=profile.id, name="Chequing", kind="chequing")
     db_session.add(account)
     db_session.commit()
     content = QA_CSV + b"2026-11-04,Demo Bus Fare,-10.00\n"  # a second identical fare that day is real

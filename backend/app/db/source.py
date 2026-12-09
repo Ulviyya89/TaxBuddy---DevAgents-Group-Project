@@ -1,4 +1,4 @@
-"""Read the profile's stored transactions in the calculation engine's format."""
+"""Read one profile's stored transactions in the calculation engine's format."""
 
 from __future__ import annotations
 
@@ -9,19 +9,13 @@ from sqlalchemy.orm import Session
 
 from app.finance import Transaction
 
-from .models import Profile, TransactionRecord
-
-PROFILE_ID = 1  # one profile per installation; there is no login
+from .models import Account, TransactionRecord
 
 
-def get_profile(session: Session) -> Profile:
-    """Return the installation's profile, creating an empty one on first use."""
-    profile = session.get(Profile, PROFILE_ID)
-    if profile is None:
-        profile = Profile(id=PROFILE_ID)
-        session.add(profile)
-        session.commit()
-    return profile
+def owned_by(profile_id: int):
+    """A filter for transactions in the profile's accounts (transactions have no profile
+    column of their own)."""
+    return TransactionRecord.account_id.in_(select(Account.id).where(Account.profile_id == profile_id))
 
 
 def to_transaction(record: TransactionRecord) -> Transaction:
@@ -41,16 +35,21 @@ def to_transaction(record: TransactionRecord) -> Transaction:
 
 
 class DbTransactionSource:
-    """A :class:`app.finance.TransactionSource` over the transactions table.
+    """A :class:`app.finance.TransactionSource` over one profile's transactions.
 
     Opens a short session per call, so the agent always sees the latest imports.
     """
 
-    def __init__(self, session_factory: Callable[[], Session]):
+    def __init__(self, session_factory: Callable[[], Session], profile_id: int):
         self._session_factory = session_factory
+        self.profile_id = profile_id
 
     def list_transactions(self) -> list[Transaction]:
         with self._session_factory() as session:
-            query = select(TransactionRecord).order_by(TransactionRecord.date, TransactionRecord.id)
+            query = (
+                select(TransactionRecord)
+                .where(owned_by(self.profile_id))
+                .order_by(TransactionRecord.date, TransactionRecord.id)
+            )
             rows = session.scalars(query)
             return [to_transaction(r) for r in rows]

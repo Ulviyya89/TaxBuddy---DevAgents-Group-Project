@@ -20,8 +20,7 @@ Everything above (via the imports) is tool-agnostic. This section is Claude-spec
 - **Hooks** (`.claude/settings.json` → `.claude/hooks/`) are enforced, not advisory:
   `Stop` runs `./scripts/lint` and `./scripts/test` when the tree has changes and
   sends failures back. `PostToolUse` runs `./scripts/format` on each edited file.
-  `SessionStart` (after compaction) points you back to `tasks/todo.md`. Each is a
-  no-op until `scripts/` is wired.
+  `SessionStart` (after compaction) points you back to `tasks/todo.md`.
 - **Settings** (`.claude/settings.json`): shared permissions pre-approve the
   `./scripts/*` wrappers and read-only git, and deny reads and edits of secrets.
   Personal overrides go in gitignored `settings.local.json` (copy the `.example`).

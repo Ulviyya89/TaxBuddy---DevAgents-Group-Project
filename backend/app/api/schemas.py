@@ -54,6 +54,31 @@ class ProfileOut(Orm):
     onboarded: bool
 
 
+# --- sign-in -----------------------------------------------------------------------------
+
+Email = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True, to_lower=True, max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
+    ),
+]
+
+
+class SignUpIn(BaseModel):
+    email: Email = Field(examples=["alex@example.com"])
+    password: str = Field(min_length=8, max_length=128, description="8 to 128 characters")
+
+
+class SignInIn(BaseModel):
+    email: Email
+    password: str = Field(min_length=1, max_length=128)
+
+
+class MeOut(BaseModel):
+    email: str
+    profile: ProfileOut
+
+
 class ProfilePatch(BaseModel):
     display_name: Annotated[str, StringConstraints(strip_whitespace=True, max_length=80)] | None = None
     onboarded: bool | None = None

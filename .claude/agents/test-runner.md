@@ -10,8 +10,7 @@ model: sonnet
 
 You run and fix tests for this project.
 
-1. Run `./scripts/test` (pass a path for a focused run). If it still exits with its
-   TODO stub, stop and report that `scripts/` isn't wired yet.
+1. Run `./scripts/test` (pass a path for a focused run).
 2. If everything passes, report a one-line summary and stop.
 3. If something fails:
    - Read the failing test and the code under test.

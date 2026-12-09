@@ -106,7 +106,9 @@ The slanted boxes are the only LLM steps. Every other step, including every figu
 
    The first start downloads the PostgreSQL image and the embedding model (about 90 MB). Without Docker, the app falls back to a SQLite file. API docs are at <http://localhost:8000/docs>.
 
-4. On the welcome screen choose **Explore with demo data**, or set up your own profile and import [`data/demo/december.csv`](data/demo/december.csv) on the Transactions screen.
+4. Choose **Create an account** (any email and a password of 8 or more characters, synthetic only). On the welcome screen choose **Explore with demo data**, or set up your own profile and import [`data/demo/december.csv`](data/demo/december.csv) on the Transactions screen. Each account sees only its own data.
+
+   Upgrading from a copy that had no sign-in? Reset the local database once, because a table gained a column: `docker compose down -v` (or delete `data/taxbuddy.db`).
 
 | Command | What it does |
 | --- | --- |
@@ -211,7 +213,7 @@ The fixes were found on this same question set, so 20/20 overstates accuracy on 
 - **Savings wording:** the model sometimes credits savings to "moving your surplus". The figures under "How I got this" show the real breakdown. A `finance_answer.v2` prompt that lists the parts is the next step.
 - **Unseen merchants:** on stores it has never seen, macro F1 is 0.700 (keyword rules 0.530), and about half of new-store rows go to review. Corrections are stored in `category_corrections` but not yet used for retraining.
 - **Receipt photos leave the computer.** With Muse Ember they are sent to Meta's API. Real receipts can show card digits or names, so use synthetic receipts. The prompt tells the model to leave those out, and only the date, store and total come back.
-- **One profile, no login.** The app runs locally for one person. There is no authentication.
+- **Accounts are simple.** Sign-in uses an email and password ([ADR-0005](TaxBuddy-Documentation/adr/0005-user-accounts-with-server-side-sessions.md)). There is no email check or password reset, and the limit on failed sign-ins resets when the API restarts.
 - **Easier for everyone, part 2:** text now meets WCAG AA contrast, terms are explained in plain words and the review queue asks a yes/no question. Still to do: Undo for category changes, a larger-text setting, a short first-visit tour, and a usability test with people outside the team.
 
 ## Credits
